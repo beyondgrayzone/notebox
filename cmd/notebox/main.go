@@ -14,19 +14,19 @@ func printUsage() {
 	fmt.Println(`NoteBox – lightweight selfhosted wiki 
 
 	Usage:
-	notebox [--port <PORT>] [--data-dir <DIR>] [--admin-password <PASSWORD>]
+	notebox [--port <PORT>] [--storage <DIR>] [--admin-password <PASSWORD>]
 	notebox reset-admin-password
 	notebox --help
 
 	Options:
 	--port             Port to run the server on (default: 8080)
-	--data-dir         Path to data directory (default: ./data)
+	--storage          Path to storage directory (default: ./data)
 	--admin-password   Initial admin password (used only if no admin exists)
 	--jwt-secret       Secret for signing auth tokens (JWT) (required)
 
 	Environment variables:
 	NOTEBOX_PORT
-	NOTEBOX_DATA_DIR
+	NOTEBOX_STORAGE_DIR
 	NOTEBOX_ADMIN_PASSWORD
 	`)
 }
@@ -35,20 +35,20 @@ func main() {
 
 	// flags
 	portFlag := flag.String("port", "", "port to run the server on")
-	dataDirFlag := flag.String("data-dir", "", "path to data directory")
+	storageFlag := flag.String("storage", "", "path to storage directory")
 	adminPasswordFlag := flag.String("admin-password", "", "initial admin password")
 	jwtSecretFlag := flag.String("jwt-secret", "", "JWT secret for authentication")
 	flag.Parse()
 
 	port := getOrFallback(*portFlag, "NOTEBOX_PORT", "8080")
-	dataDir := getOrFallback(*dataDirFlag, "NOTEBOX_DATA_DIR", "./data")
+	storageDir := getOrFallback(*storageFlag, "NOTEBOX_STORAGE_DIR", "./data")
 	adminPassword := getOrFallback(*adminPasswordFlag, "NOTEBOX_ADMIN_PASSWORD", "admin")
 	jwtSecret := getOrFallback(*jwtSecretFlag, "NOTEBOX_JWT_SECRET", "")
 
-	// Check if data directory exists
-	if _, err := os.Stat(dataDir); os.IsNotExist(err) {
-		if err := os.MkdirAll(dataDir, 0755); err != nil {
-			log.Fatalf("Failed to create data directory: %v", err)
+	// Check if storage directory exists
+	if _, err := os.Stat(storageDir); os.IsNotExist(err) {
+		if err := os.MkdirAll(storageDir, 0755); err != nil {
+			log.Fatalf("Failed to create storage directory: %v", err)
 		}
 	}
 
@@ -57,7 +57,7 @@ func main() {
 		switch args[0] {
 		case "reset-admin-password":
 			// Note: No JWT secret needed for this command
-			w, err := wiki.NewWiki(dataDir, adminPassword, "")
+			w, err := wiki.NewWiki(storageDir, adminPassword, "")
 			if err != nil {
 				log.Fatalf("Failed to initialize Wiki: %v", err)
 			}
@@ -85,7 +85,7 @@ func main() {
 	}
 
 	// needs to get injected by environment variable later
-	w, err := wiki.NewWiki(dataDir, adminPassword, jwtSecret)
+	w, err := wiki.NewWiki(storageDir, adminPassword, jwtSecret)
 	if err != nil {
 		log.Fatalf("Failed to initialize Wiki: %v", err)
 	}

@@ -55,27 +55,21 @@ It’s not trying to be everything — just a solid, minimal wiki for people who
 
 ```
 # Download the latest release from GitHub
-chmod +x notebox
-./notebox --jwt-secret=yoursecret
+wget https://github.com/beyondgrayzone/notebox/releases/latest/download/notebox-linux-amd64
+chmod +x notebox-linux-amd64
+./notebox-linux-amd64 --jwt-secret=yoursecret
 ```
 
-Default port is `8080`, and the default data directory is `./data`.
+Default port is `:8080`, and the default data directory is `./data`.
 You can change the data directory with the `--data-dir` flag.
 
-
-### Reset Admin Password
-If you need to reset the admin password, you can do so by running:
-
-```bash
-./notebox reset-admin-password
-```
 
 ### ⚙️ CLI Flags
 
 | Flag               | Description                                 | Default       |
 |--------------------|---------------------------------------------|---------------|
 | `--jwt-secret`     | Secret used for signing JWTs (required)     | –             |
-| `--port`           | Port the server listens on                  | `8080`        |
+| `--port`           | Port the server listens on                  | `:8080`       |
 | `--data-dir`       | Directory where data is stored              | `./data`      |
 
 ### 🌱 Environment Variables
@@ -85,7 +79,7 @@ Instead of CLI flags, you can also configure NoteBox using environment variables
 | Variable                 | Description                                                  | Default    |
 |--------------------------|--------------------------------------------------------------|------------|
 | `NOTEBOX_PORT`          | Port the server listens on                                   | `8080`     |
-| `NOTEBOX_DATA_DIR`      | Path to the data storage directory                           | `./data`   |
+| `NOTEBOX_STORAGE_DIR`   | Path to the data storage directory                           | `./data`   |
 | `NOTEBOX_ADMIN_PASSWORD`| Initial admin password *(used only if no admin exists yet)*  | `admin`    |
 | `NOTEBOX_JWT_SECRET`    | Secret used to sign JWT tokens *(required)*                  | –          |
 

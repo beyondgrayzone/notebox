@@ -4,8 +4,8 @@ export default defineConfig({
   testDir: './tests',
   timeout: 10000,
   use: {
-    baseURL: 'http://localhost:4173',
-    headless: true,
+    baseURL: 'http://localhost:8080',
+    headless: false,
     screenshot: 'only-on-failure',
   },
 });

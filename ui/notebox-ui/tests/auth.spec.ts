@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const user = "admin";
-const password = "admin"
+const password = "gD$Z#xcvQtJEU6SS"
 
 const login = async (page) => {
     await page.goto('/login');
