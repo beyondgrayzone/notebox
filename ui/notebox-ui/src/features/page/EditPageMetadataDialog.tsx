@@ -51,13 +51,13 @@ export function EditPageMetadataDialog({
       try {
         const suggestion = await suggestSlug(parentId, debouncedTitle)
         setSlug(suggestion)
-      } catch {
+      } catch (err) {
         toast.error('Error generating slug')
       }
     }
 
     generateSlug()
-  }, [debouncedTitle, parentId, propTitle, title])
+  }, [debouncedTitle, parentId, propTitle])
 
   const handleTitleChange = async (val: string) => {
     setTitle(val)

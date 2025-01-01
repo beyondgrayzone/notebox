@@ -1,17 +1,6 @@
 import { Link } from 'react-router-dom'
 
-import { AnchorHTMLAttributes, ReactNode } from 'react'
-
-interface MarkdownLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  href?: string
-  children?: ReactNode
-}
-
-export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
-  if (href === undefined) {
-    return <>{children}</>
-  }
-
+export function MarkdownLink({ href, children, ...props }: any) {
   const isInternal =
     href &&
     !href.startsWith('http') &&
