@@ -4,7 +4,7 @@ WORKDIR /app
 COPY ./ui/notebox-ui/package*.json ./
 RUN npm install
 COPY ./ui/notebox-ui/ ./
-RUN npm run build
+RUN VITE_API_URL=/ npm run build
 
 # Step 2: Backend + Build binary
 FROM golang:1.23 AS backend-build
