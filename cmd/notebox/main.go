@@ -30,6 +30,7 @@ func printUsage() {
 	NOTEBOX_HOST
 	NOTEBOX_PORT
 	NOTEBOX_DATA_DIR
+	NOTEBOX_JWT_SECRET
 	NOTEBOX_ADMIN_PASSWORD
 	NOTEBOX_PUBLIC_ACCESS
 	`)
@@ -82,7 +83,7 @@ func main() {
 			printUsage()
 			return
 		default:
-			fmt.Printf("Unknown command: %s\n\n", args[1])
+			fmt.Printf("Unknown command: %s\n\n", args[0])
 			printUsage()
 			return
 		}
