@@ -99,6 +99,8 @@ curl -sL https://raw.githubusercontent.com/beyondgrayzone/notebox/main/install.s
 
 This command performs a quick installation of NoteBox on the target machine. The installer script accepts the `--arch` flag to specify the target architecture (e.g. `amd64`, `arm64`).
 
+> By default NoteBox runs on port `8080`.
+
 #### ⚠️ Attention — Security
 
 Sensitive information (JWT token, administrator password) appears in plain text in the *_systemd_* file `/etc/systemd/system/notebox.service`.
