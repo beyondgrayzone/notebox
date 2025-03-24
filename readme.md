@@ -33,6 +33,19 @@ NoteBox now builds and runs natively on:
 
 ---
 
+## 🧪 Live Demo
+
+> **Test it yourself – no setup required!**  
+> A public demo of NoteBox is available here:
+
+🌐 **[demo.notebox.com](https://demo.notebox.com)**  
+
+> Login credentials are displayed on the demo site's login page.
+> ⚙️ The demo instance resets automatically every hour,  
+> so feel free to experiment — all changes are temporary.
+
+---
+
 ## ✨ Features
 
 - 🧾 Markdown-first with live editor + preview
