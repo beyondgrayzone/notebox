@@ -24,6 +24,6 @@ COPY --from=backend-build /out/notebox /app/notebox
 
 EXPOSE 8080
 
-USER nobody:nobody /app/notebox
+RUN mkdir -p /app/data && chmod 777 /app/data
 
 ENTRYPOINT ["/app/notebox"]
