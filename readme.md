@@ -105,6 +105,13 @@ NoteBox is often compared to simple Markdown viewers or file browsers - but it�
 
 ## 🛠️ Installation (Production)
 
+You can install NoteBox in several environments.  
+Below are some examples to get you started.
+
+### Setup Examples
+- [Install NoteBox with nginx on Ubuntu](docs/install/nginx.md)
+- [Install NoteBox on a Raspberry Pi](docs/install/raspberry.md)
+
 ### Quick install
 ```bash
 curl -sL https://raw.githubusercontent.com/beyondgrayzone/notebox/main/install.sh -o install.sh && chmod +x ./install.sh && sudo ./install.sh --arch amd64
