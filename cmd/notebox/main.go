@@ -11,12 +11,12 @@ import (
 )
 
 func printUsage() {
-	fmt.Println(`NoteBox – lightweight selfhosted wiki 
+	fmt.Println(`LeafWiki – lightweight selfhosted wiki 
 
 	Usage:
-	notebox [--host <HOST>] [--port <PORT>] [--data-dir <DIR>] [--admin-password <PASSWORD>]
-	notebox reset-admin-password
-	notebox --help
+	leafwiki [--host <HOST>] [--port <PORT>] [--data-dir <DIR>] [--admin-password <PASSWORD>]
+	leafwiki reset-admin-password
+	leafwiki --help
 
 	Options:
 	--host             Host/IP address to bind the server to (default: 0.0.0.0)
