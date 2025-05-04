@@ -33,5 +33,5 @@ COPY . .
 COPY --from=frontend /ui/dist ./internal/http/dist
 
 RUN go build \
-  -ldflags="-s -w -X notebox/wiki/internal/http.EmbedFrontend=true -X notebox/wiki/internal/http.EnableCors=false -X notebox/wiki/internal/http.Environment=production" \
+  -ldflags="-s -w -X notebox/wiki/internal/http.EmbedFrontend=true -X notebox/wiki/internal/http.Environment=production" \
   -o /out/${OUTPUT} ./cmd/notebox/main.go
