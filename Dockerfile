@@ -30,7 +30,7 @@ EXPOSE 8080
 RUN mkdir -p /app/data && chmod 777 /app/data
 
 LABEL org.opencontainers.image.title="NoteBox" \
-      org.opencontainers.image.description="Self-hosted Markdown knowledge base server — tree-structured, lightweight, single-binary." \
+      org.opencontainers.image.description="NoteBox – A fast wiki for people who think in folders, not feeds" \
       org.opencontainers.image.url="https://demo.notebox.com" \
       org.opencontainers.image.source="https://github.com/beyondgrayzone/notebox" \
       org.opencontainers.image.licenses="MIT"
