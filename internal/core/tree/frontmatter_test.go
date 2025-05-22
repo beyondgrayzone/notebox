@@ -1,0 +1,399 @@
+package tree
+
+import (
+	"errors"
+	"testing"
+)
+
+func TestSplitFrontmatter(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		wantFM   string
+		wantBody string
+		wantHas  bool
+	}{
+		{
+			name:     "no frontmatter",
+			input:    "# Hello\nWorld\n",
+			wantFM:   "",
+			wantBody: "# Hello\nWorld\n",
+			wantHas:  false,
+		},
+		{
+			name:     "simple frontmatter",
+			input:    "---\nnotebox_id: abc123\n---\n# Title\n",
+			wantFM:   "notebox_id: abc123",
+			wantBody: "# Title\n",
+			wantHas:  true,
+		},
+		{
+			name:     "frontmatter with blank line",
+			input:    "---\nnotebox_id: abc123\n\n---\nBody\n",
+			wantFM:   "notebox_id: abc123\n",
+			wantBody: "Body\n",
+			wantHas:  true,
+		},
+		{
+			name:     "frontmatter with comments",
+			input:    "---\n# comment\nnotebox_id: abc123\n---\nBody\n",
+			wantFM:   "# comment\nnotebox_id: abc123",
+			wantBody: "Body\n",
+			wantHas:  true,
+		},
+		{
+			name:     "only separator at top (no YAML)",
+			input:    "---\nHello\nWorld\n---\nBody\n",
+			wantFM:   "",
+			wantBody: "---\nHello\nWorld\n---\nBody\n",
+			wantHas:  false,
+		},
+		{
+			name:     "horizontal rule later in document",
+			input:    "# Title\n\n---\n\nText\n",
+			wantFM:   "",
+			wantBody: "# Title\n\n---\n\nText\n",
+			wantHas:  false,
+		},
+		{
+			name:     "unclosed frontmatter",
+			input:    "---\nnotebox_id: abc123\nBody\n",
+			wantFM:   "",
+			wantBody: "---\nnotebox_id: abc123\nBody\n",
+			wantHas:  false,
+		},
+		{
+			name:     "empty frontmatter block",
+			input:    "---\n---\nBody\n",
+			wantFM:   "",
+			wantBody: "---\n---\nBody\n",
+			wantHas:  false,
+		},
+		{
+			name:     "frontmatter with windows line endings",
+			input:    "---\r\nnotebox_id: abc123\r\n---\r\nBody\r\n",
+			wantFM:   "notebox_id: abc123",
+			wantBody: "Body\n",
+			wantHas:  true,
+		},
+		{
+			name:     "frontmatter with BOM",
+			input:    "\ufeff---\nnotebox_id: abc123\n---\nBody\n",
+			wantFM:   "notebox_id: abc123",
+			wantBody: "Body\n",
+			wantHas:  true,
+		},
+		{
+			name:     "yaml but no key colon (treated as no frontmatter)",
+			input:    "---\n- item1\n- item2\n---\nBody\n",
+			wantFM:   "",
+			wantBody: "---\n- item1\n- item2\n---\nBody\n",
+			wantHas:  false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fm, body, has := SplitFrontmatter(tt.input)
+
+			if has != tt.wantHas {
+				t.Fatalf("has = %v, want %v", has, tt.wantHas)
+			}
+			if fm != tt.wantFM {
+				t.Fatalf("frontmatter = %q, want %q", fm, tt.wantFM)
+			}
+			if body != tt.wantBody {
+				t.Fatalf("body = %q, want %q", body, tt.wantBody)
+			}
+		})
+	}
+}
+
+func TestParseFrontmatter(t *testing.T) {
+	tests := []struct {
+		name        string
+		input       string
+		wantFM      Frontmatter
+		wantBody    string
+		wantHas     bool
+		wantErr     bool
+		wantErrType error
+	}{
+		{
+			name:     "no frontmatter",
+			input:    "# Hello\nWorld\n",
+			wantFM:   Frontmatter{},
+			wantBody: "# Hello\nWorld\n",
+			wantHas:  false,
+			wantErr:  false,
+		},
+		{
+			name:  "valid frontmatter with ID only",
+			input: "---\nnotebox_id: abc123\n---\n# Title\nContent",
+			wantFM: Frontmatter{
+				NoteBoxID: "abc123",
+			},
+			wantBody: "# Title\nContent",
+			wantHas:  true,
+			wantErr:  false,
+		},
+		{
+			name:  "valid frontmatter with title only",
+			input: "---\nnotebox_title: My Title\n---\n# Title\nContent",
+			wantFM: Frontmatter{
+				NoteBoxTitle: "My Title",
+			},
+			wantBody: "# Title\nContent",
+			wantHas:  true,
+			wantErr:  false,
+		},
+		{
+			name:  "valid frontmatter with both ID and title",
+			input: "---\nnotebox_id: abc123\nnotebox_title: My Title\n---\n# Title\nContent",
+			wantFM: Frontmatter{
+				NoteBoxID:    "abc123",
+				NoteBoxTitle: "My Title",
+			},
+			wantBody: "# Title\nContent",
+			wantHas:  true,
+			wantErr:  false,
+		},
+		{
+			name:     "empty YAML frontmatter",
+			input:    "---\nkey: value\n---\nBody",
+			wantFM:   Frontmatter{},
+			wantBody: "Body",
+			wantHas:  true,
+			wantErr:  false,
+		},
+		{
+			name:        "invalid YAML in frontmatter",
+			input:       "---\nnotebox_id: [invalid: yaml: structure\n---\nBody",
+			wantFM:      Frontmatter{},
+			wantBody:    "---\nnotebox_id: [invalid: yaml: structure\n---\nBody",
+			wantHas:     true,
+			wantErr:     true,
+			wantErrType: ErrFrontmatterParse,
+		},
+		{
+			name:        "malformed YAML - unclosed brackets",
+			input:       "---\nnotebox_id: {unclosed\n---\nBody",
+			wantFM:      Frontmatter{},
+			wantBody:    "---\nnotebox_id: {unclosed\n---\nBody",
+			wantHas:     true,
+			wantErr:     true,
+			wantErrType: ErrFrontmatterParse,
+		},
+		{
+			name:  "frontmatter with extra fields (ignored)",
+			input: "---\nnotebox_id: abc123\nextra_field: ignored\n---\nBody",
+			wantFM: Frontmatter{
+				NoteBoxID: "abc123",
+			},
+			wantBody: "Body",
+			wantHas:  true,
+			wantErr:  false,
+		},
+		{
+			name:  "frontmatter with whitespace in values",
+			input: "---\nnotebox_id: \"  abc123  \"\nnotebox_title: \"  My Title  \"\n---\nBody",
+			wantFM: Frontmatter{
+				NoteBoxID:    "  abc123  ",
+				NoteBoxTitle: "  My Title  ",
+			},
+			wantBody: "Body",
+			wantHas:  true,
+			wantErr:  false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fm, body, has, err := ParseFrontmatter(tt.input)
+
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("ParseFrontmatter() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if tt.wantErr && tt.wantErrType != nil {
+				if !errors.Is(err, tt.wantErrType) {
+					t.Fatalf("ParseFrontmatter() error = %v, want error type %v", err, tt.wantErrType)
+				}
+			}
+
+			if has != tt.wantHas {
+				t.Fatalf("has = %v, want %v", has, tt.wantHas)
+			}
+
+			if fm != tt.wantFM {
+				t.Fatalf("frontmatter = %+v, want %+v", fm, tt.wantFM)
+			}
+
+			if body != tt.wantBody {
+				t.Fatalf("body = %q, want %q", body, tt.wantBody)
+			}
+		})
+	}
+}
+
+func TestBuildMarkdownWithFrontmatter(t *testing.T) {
+	tests := []struct {
+		name    string
+		fm      Frontmatter
+		body    string
+		want    string
+		wantErr bool
+	}{
+		{
+			name: "empty frontmatter struct",
+			fm:   Frontmatter{},
+			body: "# Title\nContent",
+			want: "# Title\nContent",
+		},
+		{
+			name: "frontmatter with empty ID",
+			fm: Frontmatter{
+				NoteBoxID: "",
+			},
+			body: "# Title\nContent",
+			want: "# Title\nContent",
+		},
+		{
+			name: "frontmatter with whitespace-only ID",
+			fm: Frontmatter{
+				NoteBoxID: "   ",
+			},
+			body: "# Title\nContent",
+			want: "# Title\nContent",
+		},
+		{
+			name: "frontmatter with ID only",
+			fm: Frontmatter{
+				NoteBoxID: "abc123",
+			},
+			body: "# Title\nContent",
+			want: "---\nnotebox_id: abc123\n---\n# Title\nContent",
+		},
+		{
+			name: "frontmatter with title only",
+			fm: Frontmatter{
+				NoteBoxTitle: "My Title",
+			},
+			body: "# Title\nContent",
+			want: "# Title\nContent",
+		},
+		{
+			name: "frontmatter with both ID and title",
+			fm: Frontmatter{
+				NoteBoxID:    "abc123",
+				NoteBoxTitle: "My Title",
+			},
+			body: "# Title\nContent",
+			want: "---\nnotebox_id: abc123\nnotebox_title: My Title\n---\n# Title\nContent",
+		},
+		{
+			name: "empty body",
+			fm: Frontmatter{
+				NoteBoxID: "abc123",
+			},
+			body: "",
+			want: "---\nnotebox_id: abc123\n---\n",
+		},
+		{
+			name: "body with newlines",
+			fm: Frontmatter{
+				NoteBoxID: "abc123",
+			},
+			body: "# Title\n\nParagraph 1\n\nParagraph 2\n",
+			want: "---\nnotebox_id: abc123\n---\n# Title\n\nParagraph 1\n\nParagraph 2\n",
+		},
+		{
+			name: "frontmatter with special characters in values",
+			fm: Frontmatter{
+				NoteBoxID:    "abc-123_xyz",
+				NoteBoxTitle: "Title: With Special & Characters",
+			},
+			body: "Content",
+			want: "---\nnotebox_id: abc-123_xyz\nnotebox_title: 'Title: With Special & Characters'\n---\nContent",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := BuildMarkdownWithFrontmatter(tt.fm, tt.body)
+
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("BuildMarkdownWithFrontmatter() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if got != tt.want {
+				t.Fatalf("BuildMarkdownWithFrontmatter() =\n%q\nwant:\n%q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestParseFrontmatterAndBuildRoundtrip(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		wantBody string
+	}{
+		{
+			name:     "no frontmatter",
+			input:    "# Title\nContent",
+			wantBody: "# Title\nContent",
+		},
+		{
+			name:     "with ID only",
+			input:    "---\nnotebox_id: abc123\n---\n# Title\nContent",
+			wantBody: "# Title\nContent",
+		},
+		{
+			name:     "with ID and title",
+			input:    "---\nnotebox_id: abc123\nnotebox_title: My Title\n---\n# Title\nContent",
+			wantBody: "# Title\nContent",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Parse the original markdown
+			fm, body, has, err := ParseFrontmatter(tt.input)
+			if err != nil {
+				t.Fatalf("ParseFrontmatter() error = %v", err)
+			}
+
+			if body != tt.wantBody {
+				t.Fatalf("body after parse = %q, want %q", body, tt.wantBody)
+			}
+
+			// Rebuild markdown with frontmatter
+			rebuilt, err := BuildMarkdownWithFrontmatter(fm, body)
+			if err != nil {
+				t.Fatalf("BuildMarkdownWithFrontmatter() error = %v", err)
+			}
+
+			// Parse again to verify
+			fm2, body2, has2, err := ParseFrontmatter(rebuilt)
+			if err != nil {
+				t.Fatalf("ParseFrontmatter() second parse error = %v", err)
+			}
+
+			// Check that has flag is consistent
+			if has != has2 {
+				t.Fatalf("has flag changed: first=%v, second=%v", has, has2)
+			}
+
+			// Check frontmatter is preserved
+			if fm != fm2 {
+				t.Fatalf("frontmatter changed: first=%+v, second=%+v", fm, fm2)
+			}
+
+			// Check body is preserved
+			if body != body2 {
+				t.Fatalf("body changed: first=%q, second=%q", body, body2)
+			}
+		})
+	}
+}
