@@ -1,6 +1,9 @@
 package api
 
-import "notebox/wiki/internal/core/auth"
+import (
+	"notebox/wiki/internal/core/auth"
+	"notebox/wiki/internal/core/tree"
+)
 
 type NodeMetadata struct {
 	CreatedAt    string `json:"createdAt"`
@@ -13,11 +16,12 @@ type NodeMetadata struct {
 }
 
 type Node struct {
-	ID       string       `json:"id"`
-	Title    string       `json:"title"`
-	Slug     string       `json:"slug"`
-	Path     string       `json:"path"`
-	Position int          `json:"position"`
-	Children []*Node      `json:"children"`
-	Metadata NodeMetadata `json:"metadata"`
+	ID       string        `json:"id"`
+	Title    string        `json:"title"`
+	Slug     string        `json:"slug"`
+	Path     string        `json:"path"`
+	Position int           `json:"position"`
+	Kind     tree.NodeKind `json:"kind"`
+	Children []*Node       `json:"children"`
+	Metadata NodeMetadata  `json:"metadata"`
 }
