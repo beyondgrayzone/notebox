@@ -218,6 +218,28 @@ The data directory inside the container will be `/app/data`..
 
 ---
 
+### Docker Compose
+
+You can also run NoteBox using Docker Compose:
+
+```yaml
+services:
+  notebox:
+    image: ghcr.io/beyondgrayzone/notebox:latest
+    container_name: notebox
+    user: 1000:1000  # Run as non-root (specify your {UID}:{GID})
+    ports:
+      - "8080:8080"
+    environment:
+      - NOTEBOX_JWT_SECRET=yourSecret
+      - NOTEBOX_ADMIN_PASSWORD=yourPassword 
+    volumes: 
+      - ~/notebox-data:/app/data
+    restart: unless-stopped
+```
+
+Make sure the mounted data directory (`~/notebox-data`) is writable by the user specified in the `user` field.
+
 ### Manual installation
 
 Download the latest release binary from GitHub, make it executable, and start the server:
