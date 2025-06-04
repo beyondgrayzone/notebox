@@ -287,9 +287,10 @@ func TestAuthCookies_Set_Secure(t *testing.T) {
 	// Find access token cookie
 	var accessCookie, refreshCookie *http.Cookie
 	for _, cookie := range cookies {
-		if cookie.Name == "__Host-notebox_at" {
+		switch cookie.Name {
+		case "__Host-notebox_at":
 			accessCookie = cookie
-		} else if cookie.Name == "__Host-notebox_rt" {
+		case "__Host-notebox_rt":
 			refreshCookie = cookie
 		}
 	}
@@ -374,9 +375,10 @@ func TestAuthCookies_Set_Insecure(t *testing.T) {
 	// Find access token cookie
 	var accessCookie, refreshCookie *http.Cookie
 	for _, cookie := range cookies {
-		if cookie.Name == "notebox_at" {
+		switch cookie.Name {
+		case "notebox_at":
 			accessCookie = cookie
-		} else if cookie.Name == "notebox_rt" {
+		case "notebox_rt":
 			refreshCookie = cookie
 		}
 	}
@@ -462,9 +464,10 @@ func TestAuthCookies_Clear_Secure(t *testing.T) {
 	// Find cookies
 	var accessCookie, refreshCookie *http.Cookie
 	for _, cookie := range cookies {
-		if cookie.Name == "__Host-notebox_at" {
+		switch cookie.Name {
+		case "__Host-notebox_at":
 			accessCookie = cookie
-		} else if cookie.Name == "__Host-notebox_rt" {
+		case "__Host-notebox_rt":
 			refreshCookie = cookie
 		}
 	}
@@ -725,12 +728,14 @@ func TestAuthCookies_CustomTTL(t *testing.T) {
 
 	cookies := w.Result().Cookies()
 	for _, cookie := range cookies {
-		if cookie.Name == "__Host-notebox_at" {
+		switch cookie.Name {
+		case "__Host-notebox_at":
 			expectedMaxAge := int(accessTTL.Seconds())
 			if cookie.MaxAge != expectedMaxAge {
 				t.Errorf("Expected access cookie MaxAge %d, got %d", expectedMaxAge, cookie.MaxAge)
 			}
-		} else if cookie.Name == "__Host-notebox_rt" {
+
+		case "__Host-notebox_rt":
 			expectedMaxAge := int(refreshTTL.Seconds())
 			if cookie.MaxAge != expectedMaxAge {
 				t.Errorf("Expected refresh cookie MaxAge %d, got %d", expectedMaxAge, cookie.MaxAge)
