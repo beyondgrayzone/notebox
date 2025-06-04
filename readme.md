@@ -232,7 +232,8 @@ services:
       - "8080:8080"
     environment:
       - NOTEBOX_JWT_SECRET=yourSecret
-      - NOTEBOX_ADMIN_PASSWORD=yourPassword 
+      - NOTEBOX_ADMIN_PASSWORD=yourPassword
+      - NOTEBOX_ALLOW_INSECURE=true  # WARNING: Enables HTTP by disabling Secure/HttpOnly cookies; for HTTPS deployments, omit this variable. HTTPS is the preferred method.
     volumes: 
       - ~/notebox-data:/app/data
     restart: unless-stopped
