@@ -178,9 +178,40 @@ func TestNodeStore_CreatePage_CreatesMarkdownWithFrontmatter(t *testing.T) {
 	if strings.TrimSpace(fm.NoteBoxID) != "p1" {
 		t.Fatalf("expected notebox_id p1, got %q", fm.NoteBoxID)
 	}
-	// CreatePage setzt nur ID im FM, Title kommt in den Body als H1
+	if fm.NoteBoxTitle != "Hello World" {
+		t.Fatalf("expected notebox_title 'Hello World', got %q", fm.NoteBoxTitle)
+	}
 	if !strings.Contains(body, "# Hello World") {
 		t.Fatalf("expected H1 title in body, got: %q", body)
+	}
+}
+
+
+
+func TestNodeStore_CreatePage_SetsNoteBoxTitleInitially(t *testing.T) {
+	tmp := t.TempDir()
+	store := NewNodeStore(tmp)
+
+	root := &PageNode{ID: "root", Slug: "root", Title: "root", Kind: NodeKindSection}
+	page := &PageNode{ID: "p1", Slug: "hello", Title: "Hello World", Kind: NodeKindPage, Parent: root}
+
+	if err := store.CreatePage(root, page); err != nil {
+		t.Fatalf("CreatePage: %v", err)
+	}
+
+	raw := string(mustRead(t, filepath.Join(tmp, "root", "hello.md")))
+	fm, _, has, err := markdown.ParseFrontmatter(raw)
+	if err != nil {
+		t.Fatalf("ParseFrontmatter: %v", err)
+	}
+	if !has {
+		t.Fatalf("expected frontmatter")
+	}
+	if fm.NoteBoxID != "p1" {
+		t.Fatalf("expected notebox_id p1, got %q", fm.NoteBoxID)
+	}
+	if fm.NoteBoxTitle != "Hello World" {
+		t.Fatalf("expected CreatePage to set notebox_title, got %q", fm.NoteBoxTitle)
 	}
 }
 
@@ -233,6 +264,56 @@ func TestNodeStore_UpsertContent_Page_CreatesOrUpdates_PreservesMode(t *testing.
 
 	raw, _ := os.ReadFile(path)
 	fm, body, has, err := markdown.ParseFrontmatter(string(raw))
+	if err != nil {
+		t.Fatalf("ParseFrontmatter: %v", err)
+	}
+	if !has {
+		t.Fatalf("expected FM to exist")
+	}
+	if fm.NoteBoxID != "p1" {
+		t.Fatalf("expected id p1, got %q", fm.NoteBoxID)
+	}
+	if fm.NoteBoxTitle != "My Page" {
+		t.Fatalf("expected title 'My Page', got %q", fm.NoteBoxTitle)
+	}
+	if strings.TrimSpace(body) != "# new" {
+		t.Fatalf("expected body '# new', got %q", body)
+	}
+}
+
+
+
+func TestNodeStore_UpsertContent_PreservesExistingCustomFrontmatter(t *testing.T) {
+	tmp := t.TempDir()
+	store := NewNodeStore(tmp)
+
+	root := &PageNode{ID: "root", Slug: "root", Title: "root", Kind: NodeKindSection}
+	page := &PageNode{ID: "p1", Slug: "p", Title: "My Page", Kind: NodeKindPage, Parent: root}
+
+	path := filepath.Join(tmp, "root", "p.md")
+	mustWriteFile(t, path, `---
+custom_key: keep-me
+tags:
+  - alpha
+notebox_id: old-id
+notebox_title: Old Title
+---
+# old
+`, 0o644)
+
+	if err := store.UpsertContent(page, "# new"); err != nil {
+		t.Fatalf("UpsertContent: %v", err)
+	}
+
+	raw := string(mustRead(t, path))
+	if !strings.Contains(raw, "custom_key: keep-me") {
+		t.Fatalf("expected custom frontmatter to be preserved, got: %q", raw)
+	}
+	if !strings.Contains(raw, "- alpha") {
+		t.Fatalf("expected custom list frontmatter to be preserved, got: %q", raw)
+	}
+
+	fm, body, has, err := markdown.ParseFrontmatter(raw)
 	if err != nil {
 		t.Fatalf("ParseFrontmatter: %v", err)
 	}
@@ -424,6 +505,61 @@ func TestNodeStore_ReadPageRaw_Page_Missing_IsDrift(t *testing.T) {
 	}
 }
 
+
+
+func TestNodeStore_ReadPageContent_StripsFrontmatterAndPreservesBody(t *testing.T) {
+	tmp := t.TempDir()
+	store := NewNodeStore(tmp)
+
+	root := &PageNode{ID: "root", Slug: "root", Title: "root", Kind: NodeKindSection}
+	page := &PageNode{ID: "p1", Slug: "p", Title: "P", Kind: NodeKindPage, Parent: root}
+
+	path := filepath.Join(tmp, "root", "p.md")
+	mustWriteFile(t, path, `---
+custom_key: keep-me
+notebox_id: p1
+notebox_title: Existing Title
+---
+# Body
+Hello
+`, 0o644)
+
+	content, err := store.ReadPageContent(page)
+	if err != nil {
+		t.Fatalf("ReadPageContent: %v", err)
+	}
+	if content != `# Body
+Hello
+` {
+		t.Fatalf("expected body without frontmatter, got %q", content)
+	}
+}
+
+func TestNodeStore_ReadPageContent_InvalidFrontmatterReturnsRaw(t *testing.T) {
+	tmp := t.TempDir()
+	store := NewNodeStore(tmp)
+
+	root := &PageNode{ID: "root", Slug: "root", Title: "root", Kind: NodeKindSection}
+	page := &PageNode{ID: "p1", Slug: "p", Title: "P", Kind: NodeKindPage, Parent: root}
+
+	path := filepath.Join(tmp, "root", "p.md")
+	raw := `---
+notebox_id: [broken
+---
+# Body
+Hello
+`
+	mustWriteFile(t, path, raw, 0o644)
+
+	content, err := store.ReadPageContent(page)
+	if err == nil {
+		t.Fatalf("expected parse error for invalid frontmatter")
+	}
+	if content != raw {
+		t.Fatalf("expected raw content fallback on parse error, got %q", content)
+	}
+}
+
 func TestNodeStore_SyncFrontmatterIfExists_Page_UpdatesOrAddsFM(t *testing.T) {
 	tmp := t.TempDir()
 	store := NewNodeStore(tmp)
@@ -471,6 +607,55 @@ func TestNodeStore_SyncFrontmatterIfExists_Page_UpdatesOrAddsFM(t *testing.T) {
 	}
 	if strings.TrimSpace(body2) != "# Body\nHello" {
 		t.Fatalf("body changed unexpectedly on update: %q", body2)
+	}
+}
+
+
+
+func TestNodeStore_SyncFrontmatterIfExists_PreservesExistingCustomFrontmatter(t *testing.T) {
+	tmp := t.TempDir()
+	store := NewNodeStore(tmp)
+
+	root := &PageNode{ID: "root", Slug: "root", Title: "root", Kind: NodeKindSection}
+	page := &PageNode{ID: "p1", Slug: "p", Title: "Title A", Kind: NodeKindPage, Parent: root}
+
+	path := filepath.Join(tmp, "root", "p.md")
+	mustWriteFile(t, path, `---
+custom_key: keep-me
+aliases:
+  - one
+notebox_id: old-id
+notebox_title: Old Title
+---
+# Body
+Hello
+`, 0o644)
+
+	if err := store.SyncFrontmatterIfExists(page); err != nil {
+		t.Fatalf("SyncFrontmatterIfExists: %v", err)
+	}
+
+	raw := string(mustRead(t, path))
+	if !strings.Contains(raw, "custom_key: keep-me") {
+		t.Fatalf("expected custom frontmatter to be preserved, got: %q", raw)
+	}
+	if !strings.Contains(raw, "- one") {
+		t.Fatalf("expected custom list frontmatter to be preserved, got: %q", raw)
+	}
+
+	fm, body, has, err := markdown.ParseFrontmatter(raw)
+	if err != nil {
+		t.Fatalf("ParseFrontmatter: %v", err)
+	}
+	if !has {
+		t.Fatalf("expected FM to exist")
+	}
+	if fm.NoteBoxID != "p1" || fm.NoteBoxTitle != "Title A" {
+		t.Fatalf("unexpected fm: %#v", fm)
+	}
+	if strings.TrimSpace(body) != `# Body
+Hello` {
+		t.Fatalf("body changed unexpectedly: %q", body)
 	}
 }
 
