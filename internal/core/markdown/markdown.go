@@ -135,3 +135,10 @@ func (mf *MarkdownFile) SetNoteBoxFrontmatter(id string, title string) {
 	mf.setFrontmatterID(id)
 	mf.setFrontmatterTitle(title)
 }
+
+func (mf *MarkdownFile) SetNoteBoxMetadata(createdAt string, updatedAt string, creatorID string, lastAuthorID string) {
+	mf.fm.NoteBoxCreatedAt = strings.TrimSpace(createdAt)
+	mf.fm.NoteBoxUpdatedAt = strings.TrimSpace(updatedAt)
+	mf.fm.NoteBoxCreatorID = strings.TrimSpace(creatorID)
+	mf.fm.NoteBoxLastAuthorID = strings.TrimSpace(lastAuthorID)
+}

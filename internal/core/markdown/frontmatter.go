@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 	"unicode"
 
 	yaml "gopkg.in/yaml.v3"
@@ -17,9 +18,13 @@ func invalidYAMLKeyRune(r rune) bool {
 }
 
 type Frontmatter struct {
-	NoteBoxID    string                 `yaml:"notebox_id,omitempty" json:"id,omitempty"`
-	NoteBoxTitle string                 `yaml:"notebox_title,omitempty" json:"title,omitempty"`
-	ExtraFields   map[string]interface{} `yaml:"-" json:"-"`
+	NoteBoxID           string                 `yaml:"notebox_id,omitempty" json:"id,omitempty"`
+	NoteBoxTitle        string                 `yaml:"notebox_title,omitempty" json:"title,omitempty"`
+	NoteBoxCreatedAt    string                 `yaml:"notebox_created_at,omitempty" json:"createdAt,omitempty"`
+	NoteBoxUpdatedAt    string                 `yaml:"notebox_updated_at,omitempty" json:"updatedAt,omitempty"`
+	NoteBoxCreatorID    string                 `yaml:"notebox_creator_id,omitempty" json:"creatorId,omitempty"`
+	NoteBoxLastAuthorID string                 `yaml:"notebox_last_author_id,omitempty" json:"lastAuthorId,omitempty"`
+	ExtraFields          map[string]interface{} `yaml:"-" json:"-"`
 }
 
 func parseFrontmatterYAML(yamlPart string) (Frontmatter, error) {
@@ -42,10 +47,22 @@ func parseFrontmatterYAML(yamlPart string) (Frontmatter, error) {
 	} else if value, ok := raw["title"]; ok {
 		fm.NoteBoxTitle = fm.stripSingleAndDoubleQuotes(valueToString(value))
 	}
+	if value, ok := raw["notebox_created_at"]; ok {
+		fm.NoteBoxCreatedAt = fm.stripSingleAndDoubleQuotes(strings.TrimSpace(valueToString(value)))
+	}
+	if value, ok := raw["notebox_updated_at"]; ok {
+		fm.NoteBoxUpdatedAt = fm.stripSingleAndDoubleQuotes(strings.TrimSpace(valueToString(value)))
+	}
+	if value, ok := raw["notebox_creator_id"]; ok {
+		fm.NoteBoxCreatorID = fm.stripSingleAndDoubleQuotes(strings.TrimSpace(valueToString(value)))
+	}
+	if value, ok := raw["notebox_last_author_id"]; ok {
+		fm.NoteBoxLastAuthorID = fm.stripSingleAndDoubleQuotes(strings.TrimSpace(valueToString(value)))
+	}
 
 	for key, value := range raw {
 		switch key {
-		case "notebox_id", "notebox_title":
+		case "notebox_id", "notebox_title", "notebox_created_at", "notebox_updated_at", "notebox_creator_id", "notebox_last_author_id":
 			continue
 		default:
 			fm.ExtraFields[key] = value
@@ -65,6 +82,8 @@ func valueToString(value interface{}) string {
 		return ""
 	case string:
 		return typed
+	case time.Time:
+		return typed.UTC().Format(time.RFC3339)
 	default:
 		return fmt.Sprint(typed)
 	}
@@ -219,6 +238,30 @@ func BuildMarkdownWithFrontmatter(fm Frontmatter, body string) (string, error) {
 		mapping.Content = append(mapping.Content,
 			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "notebox_title"},
 			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: strings.TrimSpace(fm.NoteBoxTitle)},
+		)
+	}
+	if strings.TrimSpace(fm.NoteBoxCreatedAt) != "" {
+		mapping.Content = append(mapping.Content,
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "notebox_created_at"},
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: strings.TrimSpace(fm.NoteBoxCreatedAt)},
+		)
+	}
+	if strings.TrimSpace(fm.NoteBoxUpdatedAt) != "" {
+		mapping.Content = append(mapping.Content,
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "notebox_updated_at"},
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: strings.TrimSpace(fm.NoteBoxUpdatedAt)},
+		)
+	}
+	if strings.TrimSpace(fm.NoteBoxCreatorID) != "" {
+		mapping.Content = append(mapping.Content,
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "notebox_creator_id"},
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: strings.TrimSpace(fm.NoteBoxCreatorID)},
+		)
+	}
+	if strings.TrimSpace(fm.NoteBoxLastAuthorID) != "" {
+		mapping.Content = append(mapping.Content,
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "notebox_last_author_id"},
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: strings.TrimSpace(fm.NoteBoxLastAuthorID)},
 		)
 	}
 
