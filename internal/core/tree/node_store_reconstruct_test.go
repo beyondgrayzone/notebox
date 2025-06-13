@@ -299,6 +299,33 @@ func TestNodeStore_ReconstructTreeFromFS_OrderFileIgnoresUnknownIDsAndKeepsRemai
 	}
 }
 
+func TestNodeStore_ReconstructTreeFromFS_ReturnsErrorOnDuplicateNoteBoxIDs(t *testing.T) {
+	tmp := t.TempDir()
+	store := NewNodeStore(tmp)
+
+	mustWriteFile(t, filepath.Join(tmp, "root", "a.md"), `---
+notebox_id: dup-id
+notebox_title: A
+---
+# A`, 0o644)
+	mustWriteFile(t, filepath.Join(tmp, "root", "b.md"), `---
+notebox_id: dup-id
+notebox_title: B
+---
+# B`, 0o644)
+
+	_, err := store.ReconstructTreeFromFS()
+	if err == nil {
+		t.Fatalf("expected duplicate ID error")
+	}
+	if !strings.Contains(err.Error(), "duplicate notebox_id") {
+		t.Fatalf("expected duplicate ID error, got: %v", err)
+	}
+	if !strings.Contains(err.Error(), "dup-id") {
+		t.Fatalf("expected duplicate ID to be mentioned, got: %v", err)
+	}
+}
+
 func TestNodeStore_ReconstructTreeFromFS_WritesIDsBackToFiles(t *testing.T) {
 	tmp := t.TempDir()
 	store := NewNodeStore(tmp)
