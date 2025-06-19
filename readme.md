@@ -1,6 +1,6 @@
 #  NoteBox
 
-**NoteBox is the self-hosted documentation app for people who think in folders, not feeds.**  
+**NoteBox – A fast wiki for people who think in folders, not feeds**  
 Fast editing. Explicit tree navigation. Markdown stored on disk. Single Go binary.
 
 NoteBox is a lightweight wiki for runbooks, internal docs, and technical notes. It combines fast writing, structured navigation, and search in a focused app, while keeping your content portable as plain Markdown files on disk.
