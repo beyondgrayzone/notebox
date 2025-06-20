@@ -8,6 +8,7 @@ import (
 	"notebox/wiki/internal/core/auth"
 	auth_middleware "notebox/wiki/internal/http/middleware/auth"
 	"notebox/wiki/internal/http/middleware/security"
+	"notebox/wiki/internal/http/middleware/utils"
 	"notebox/wiki/internal/wiki"
 )
 
@@ -45,11 +46,23 @@ func LoginUserHandler(wikiInstance *wiki.Wiki, authCookies *auth_middleware.Auth
 		}
 
 		if _, err := csrfCookie.Issue(c); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to issue CSRF cookie"})
+			writeAuthCookieError(
+				c,
+				err,
+				"HTTPS is required for login cookies. Use HTTPS or start NoteBox with --allow-insecure for trusted plain HTTP setups.",
+				"Failed to issue CSRF cookie",
+				"failed to issue login CSRF cookie",
+			)
 			return
 		}
 
 		if err := authCookies.Set(c, data.Token, data.RefreshToken); err != nil {
+			if errors.Is(err, utils.ErrHTTPSRequired) {
+				c.JSON(http.StatusBadRequest, gin.H{
+					"error": "HTTPS is required for login cookies. Use HTTPS or start NoteBox with --allow-insecure for trusted plain HTTP setups.",
+				})
+				return
+			}
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to set authentication cookies"})
 			return
 		}
