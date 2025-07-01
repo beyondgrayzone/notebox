@@ -10,12 +10,13 @@ RUN VITE_API_URL=/ APP_VERSION=${APP_VERSION} npm run build
 # Step 2: Backend + Build binary
 FROM golang:1.26-alpine AS backend-build
 WORKDIR /app
+ARG DISABLE_REFRESH_TOKEN_RATE_LIMIT=false
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 COPY --from=frontend-build /app/dist ./internal/http/dist
 RUN CGO_ENABLED=0 go build \
-	-ldflags="-s -w -X notebox/wiki/internal/http.EmbedFrontend=true -X notebox/wiki/internal/http.Environment=production" \
+	-ldflags="-s -w -X notebox/wiki/internal/http.EmbedFrontend=true -X notebox/wiki/internal/http.Environment=production -X notebox/wiki/internal/wiki/auth.DisableRefreshTokenRateLimit=${DISABLE_REFRESH_TOKEN_RATE_LIMIT}" \
 	-o /out/notebox ./cmd/notebox/main.go
 
 # Step 3: Final image (small)
