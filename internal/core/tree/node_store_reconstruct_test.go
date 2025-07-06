@@ -520,8 +520,14 @@ func TestNodeStore_ReconstructTreeFromFS_MissingMetadataFallsBackToMtimeAndSyste
 	if fm.NoteBoxID != page.ID {
 		t.Fatalf("expected generated ID to be written back, got %q want %q", fm.NoteBoxID, page.ID)
 	}
-	if fm.NoteBoxCreatedAt != "" || fm.NoteBoxUpdatedAt != "" || fm.NoteBoxCreatorID != "" || fm.NoteBoxLastAuthorID != "" {
-		t.Fatalf("expected reconstruct fallback metadata to stay out of frontmatter during read-only reconstruct, got %#v", fm)
+	if fm.NoteBoxCreatedAt != wantTime.Format(time.RFC3339) {
+		t.Fatalf("expected created_at fallback to be written back, got %q", fm.NoteBoxCreatedAt)
+	}
+	if fm.NoteBoxUpdatedAt != wantTime.Format(time.RFC3339) {
+		t.Fatalf("expected updated_at fallback to be written back, got %q", fm.NoteBoxUpdatedAt)
+	}
+	if fm.NoteBoxCreatorID != reconstructSystemUserID || fm.NoteBoxLastAuthorID != reconstructSystemUserID {
+		t.Fatalf("expected system metadata fallback to be written back, got %#v", fm)
 	}
 }
 
