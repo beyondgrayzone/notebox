@@ -18,6 +18,8 @@ import (
 	coreimporter "notebox/wiki/internal/importer"
 	"notebox/wiki/internal/links"
 	"notebox/wiki/internal/search"
+	"notebox/wiki/internal/properties"
+	"notebox/wiki/internal/tags"
 	wikiassets "notebox/wiki/internal/wiki/assets"
 	wikiauth "notebox/wiki/internal/wiki/auth"
 	wikibranding "notebox/wiki/internal/wiki/branding"
@@ -25,8 +27,10 @@ import (
 	wikilinks "notebox/wiki/internal/wiki/links"
 	wikipages "notebox/wiki/internal/wiki/pages"
 	"notebox/wiki/internal/wiki/pagesave"
+	wikiproperties "notebox/wiki/internal/wiki/properties"
 	wikirevisions "notebox/wiki/internal/wiki/revisions"
 	wikisearch "notebox/wiki/internal/wiki/search"
+	wikitags "notebox/wiki/internal/wiki/tags"
 )
 
 type Wiki struct {
@@ -48,11 +52,15 @@ type Wiki struct {
 	revisionsRoutes *wikirevisions.Routes
 	searchRoutes    *wikisearch.Routes
 	linksRoutes     *wikilinks.Routes
-	brandingRoutes  *wikibranding.Routes
+	tagsRoutes        *wikitags.Routes
+	propertiesRoutes  *wikiproperties.Routes
+	brandingRoutes    *wikibranding.Routes
 	importerRoutes  *wikiimporter.Routes
 	searchWatcher   *search.Watcher
 	revision        *revision.Service
 	links           *links.LinkService
+	tags            *tags.TagsService
+	props           *properties.PropertiesService
 	log             *slog.Logger
 }
 
@@ -87,6 +95,12 @@ func NewWiki(options *WikiOptions) (*Wiki, error) {
 		return nil, err
 	}
 	if err := w.initLinkService(); err != nil {
+		return nil, err
+	}
+	if err := w.initTagsService(); err != nil {
+		return nil, err
+	}
+	if err := w.initPropertiesService(); err != nil {
 		return nil, err
 	}
 	if err := w.initSearch(); err != nil {
@@ -191,6 +205,30 @@ func (w *Wiki) initLinkService() error {
 	return nil
 }
 
+func (w *Wiki) initTagsService() error {
+	tagsStore, err := tags.NewTagsStore(w.storageDir)
+	if err != nil {
+		return fmt.Errorf("failed to init tags store: %w", err)
+	}
+	w.tags = tags.NewTagsService(w.tree, tagsStore)
+	if err := w.tags.IndexAllPages(); err != nil {
+		w.log.Warn("failed to index tags on startup", "error", err)
+	}
+	return nil
+}
+
+func (w *Wiki) initPropertiesService() error {
+	propsStore, err := properties.NewPropertiesStore(w.storageDir)
+	if err != nil {
+		return fmt.Errorf("failed to init properties store: %w", err)
+	}
+	w.props = properties.NewPropertiesService(w.tree, propsStore)
+	if err := w.props.IndexAllPages(); err != nil {
+		w.log.Warn("failed to index properties on startup", "error", err)
+	}
+	return nil
+}
+
 func (w *Wiki) initSearch() error {
 	var err error
 	w.searchIndex, err = search.NewSQLiteIndex(w.storageDir)
@@ -232,6 +270,8 @@ func (w *Wiki) buildRoutes(options *WikiOptions) {
 	w.revisionsRoutes = w.buildRevisionsRoutes()
 	w.searchRoutes = w.buildSearchRoutes()
 	w.linksRoutes = w.buildLinksRoutes()
+	w.tagsRoutes = w.buildTagsRoutes()
+	w.propertiesRoutes = w.buildPropertiesRoutes()
 	w.brandingRoutes = w.buildBrandingRoutes()
 	w.importerRoutes = w.buildImporterRoutes(options)
 }
@@ -242,6 +282,8 @@ func (w *Wiki) newPageOrchestrator() *pagesave.PageSaveOrchestrator {
 	return pagesave.NewPageSaveOrchestrator(
 		pagesave.NewLinkIndexSideEffect(w.links, w.log),
 		pagesave.NewRevisionSideEffect(w.revision, w.log),
+		pagesave.NewTagsSideEffect(w.tags, w.tree, w.log),
+		pagesave.NewPropertiesSideEffect(w.props, w.tree, w.log),
 	)
 }
 
@@ -325,6 +367,22 @@ func (w *Wiki) buildLinksRoutes() *wikilinks.Routes {
 	})
 }
 
+func (w *Wiki) buildTagsRoutes() *wikitags.Routes {
+	return wikitags.NewRoutes(wikitags.RoutesConfig{
+		GetTags:        wikitags.NewGetTagsUseCase(w.tags),
+		GetPagesByTags: wikitags.NewGetPagesByTagsUseCase(w.tags, w.tree, w.userResolver),
+		AuthService:    w.auth,
+	})
+}
+
+func (w *Wiki) buildPropertiesRoutes() *wikiproperties.Routes {
+	return wikiproperties.NewRoutes(wikiproperties.RoutesConfig{
+		GetPropertyKeys:    wikiproperties.NewGetPropertyKeysUseCase(w.props),
+		GetPagesByProperty: wikiproperties.NewGetPagesByPropertyUseCase(w.props, w.tree, w.userResolver),
+		AuthService:        w.auth,
+	})
+}
+
 func (w *Wiki) buildBrandingRoutes() *wikibranding.Routes {
 	return wikibranding.NewRoutes(wikibranding.RoutesConfig{
 		GetBranding:     wikibranding.NewGetBrandingUseCase(w.branding),
@@ -367,6 +425,8 @@ func (w *Wiki) Registrars() []httpinternal.RouteRegistrar {
 		w.revisionsRoutes,
 		w.searchRoutes,
 		w.linksRoutes,
+		w.tagsRoutes,
+		w.propertiesRoutes,
 		w.brandingRoutes,
 		w.importerRoutes,
 	}

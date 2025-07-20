@@ -9,6 +9,8 @@ import (
 	"notebox/wiki/internal/core/revision"
 	"notebox/wiki/internal/core/tree"
 	"notebox/wiki/internal/links"
+	"notebox/wiki/internal/properties"
+	"notebox/wiki/internal/tags"
 	wikiassets "notebox/wiki/internal/wiki/assets"
 	wikipages "notebox/wiki/internal/wiki/pages"
 	"notebox/wiki/internal/wiki/pagesave"
@@ -22,6 +24,8 @@ type WikiImportAdapter struct {
 	revision *revision.Service
 	links    *links.LinkService
 	asset    *assets.AssetService
+	tags     *tags.TagsService
+	props    *properties.PropertiesService
 	log      *slog.Logger
 }
 
@@ -34,6 +38,8 @@ func NewWikiImportAdapter(w *Wiki) *WikiImportAdapter {
 		revision: w.revision,
 		links:    w.links,
 		asset:    w.asset,
+		tags:     w.tags,
+		props:    w.props,
 		log:      w.log,
 	}
 }
@@ -61,6 +67,8 @@ func (a *WikiImportAdapter) ListAssets(pageID string) ([]string, error) {
 func (a *WikiImportAdapter) orchestrator() *pagesave.PageSaveOrchestrator {
 	return pagesave.NewPageSaveOrchestrator(
 		pagesave.NewLinkIndexSideEffect(a.links, a.log),
+		pagesave.NewTagsSideEffect(a.tags, a.tree, a.log),
+		pagesave.NewPropertiesSideEffect(a.props, a.tree, a.log),
 		pagesave.NewRevisionSideEffect(a.revision, a.log),
 	)
 }
