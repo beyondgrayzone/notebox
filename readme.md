@@ -61,6 +61,7 @@ NoteBox is intentionally narrower than those systems. That focus is part of the 
 A public demo of NoteBox is available here:
 
 🌐 **[demo.notebox.com](https://demo.notebox.com)**  
+🗺️ **[Roadmap](https://notebox.com/roadmap)**  
 
 Try: `Ctrl+E` to edit, `Ctrl+S` to save, `Ctrl+Shift+F` to open the search.  
 
