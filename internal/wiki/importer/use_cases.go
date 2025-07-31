@@ -5,8 +5,8 @@ import (
 	"errors"
 	"io"
 
-	coreimporter "notebox/wiki/internal/importer"
 	sharederrors "notebox/wiki/internal/core/shared/errors"
+	coreimporter "notebox/wiki/internal/importer"
 )
 
 // ─── CreateImportPlanUseCase ─────────────────────────────────────────────────
