@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	sharederrors "notebox/wiki/internal/core/shared/errors"
+	"notebox/wiki/internal/core/shared/htmlutil"
 	"notebox/wiki/internal/core/tree"
 	"notebox/wiki/internal/http/dto"
 	coresearch "notebox/wiki/internal/search"
@@ -105,7 +106,7 @@ func (uc *SearchUseCase) searchByTags(pageIDs []string, offset, limit int) (*Sea
 
 		items = append(items, coresearch.SearchResultItem{
 			PageID:  node.ID,
-			Title:   node.Title,
+			Title:   htmlutil.EscapeText(node.Title),
 			Path:    dto.BuildPathFromNode(node),
 			Kind:    string(node.Kind),
 			Rank:    1,
