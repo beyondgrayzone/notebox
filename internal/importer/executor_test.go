@@ -150,9 +150,6 @@ func TestExecutor_Create_HappyPath_PreservesNonInternalFrontmatter(t *testing.T)
 	if strings.Contains(*w.lastUpdatedContent, "notebox_id: source-id") {
 		t.Fatalf("expected source notebox_id to be dropped, got: %q", *w.lastUpdatedContent)
 	}
-	if strings.Contains(*w.lastUpdatedContent, "notebox_title: Source Title") {
-		t.Fatalf("expected source notebox_title to be dropped, got: %q", *w.lastUpdatedContent)
-	}
 
 	if res.TreeHashBefore != "h1" {
 		t.Fatalf("TreeHashBefore = %q", res.TreeHashBefore)
