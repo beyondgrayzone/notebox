@@ -113,6 +113,7 @@ func writeUsage(w io.Writer) {
 	NOTEBOX_GIT_BACKUP_SSH_KEY
 	NOTEBOX_GIT_BACKUP_SSH_KNOWN_HOSTS
 	NOTEBOX_GIT_BACKUP_INTERVAL
+	NOTEBOX_GIT_BACKUP_FORCE_PUSH
 	`); err != nil {
 		panic(err)
 	}
@@ -418,6 +419,7 @@ func main() {
 		MaxAssetUploadSizeBytes: maxAssetUploadSize,
 		EnableRevision:          enableRevision,
 		EnableLinkRefactor:      enableLinkRefactor,
+		GitBackupEnabled:        gitBackupEnabled,
 		HTTPRemoteUser: httpinternal.HTTPRemoteUserConfig{
 			Enabled:        enableHTTPRemoteUser,
 			HeaderName:     httpRemoteUserHeader,
