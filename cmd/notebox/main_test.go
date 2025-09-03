@@ -1,0 +1,538 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"flag"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func TestWriteUsage_UsesLongFlags(t *testing.T) {
+	var buf bytes.Buffer
+
+	writeUsage(&buf)
+
+	output := buf.String()
+	for _, expected := range []string{
+		"--jwt-secret",
+		"--admin-password",
+		"--allow-insecure",
+		"--data-dir",
+		"--unix-socket",
+		"NOTEBOX_UNIX_SOCKET",
+	} {
+		if !strings.Contains(output, expected) {
+			t.Fatalf("expected usage output to contain %q, got %q", expected, output)
+		}
+	}
+}
+
+func TestRegisterFlags_AcceptsSingleDashLongFlags(t *testing.T) {
+	fs := flag.NewFlagSet("notebox", flag.ContinueOnError)
+	var errOut bytes.Buffer
+	fs.SetOutput(&errOut)
+	flags := registerFlags(fs)
+
+	err := fs.Parse([]string{
+		"-jwt-secret=test-secret",
+		"-admin-password=test-password",
+		"-allow-insecure=true",
+		"-unix-socket=/tmp/notebox.sock",
+	})
+	if err != nil {
+		t.Fatalf("expected single-dash long flags to parse, got %v (%s)", err, errOut.String())
+	}
+
+	if got := *flags.jwtSecret; got != "test-secret" {
+		t.Fatalf("expected jwt secret %q, got %q", "test-secret", got)
+	}
+	if got := *flags.adminPassword; got != "test-password" {
+		t.Fatalf("expected admin password %q, got %q", "test-password", got)
+	}
+	if !*flags.allowInsecure {
+		t.Fatalf("expected allow-insecure to be true")
+	}
+	if got := *flags.unixSocket; got != "/tmp/notebox.sock" {
+		t.Fatalf("expected unix socket %q, got %q", "/tmp/notebox.sock", got)
+	}
+}
+
+func TestValidateHTTPRemoteUserConfig(t *testing.T) {
+	tests := []struct {
+		name            string
+		enabled         bool
+		trustedProxyIPs string
+		wantErr         bool
+	}{
+		{"disabled, no IPs", false, "", false},
+		{"disabled, with IPs", false, "127.0.0.1", false},
+		{"enabled, with IPs", true, "127.0.0.1", false},
+		{"enabled, multiple IPs", true, "127.0.0.1,172.18.0.0/16", false},
+		{"enabled, no IPs", true, "", true},
+		{"enabled, whitespace only", true, "   ", true},
+		{"enabled, commas only", true, ",,,", true},
+		{"enabled, commas and whitespace", true, " , , ", true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateHTTPRemoteUserConfig(tc.enabled, tc.trustedProxyIPs)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("validateHTTPRemoteUserConfig(%v, %q) error = %v, wantErr %v", tc.enabled, tc.trustedProxyIPs, err, tc.wantErr)
+			}
+		})
+	}
+}
+
+func TestValidateListenConfig(t *testing.T) {
+	tests := []struct {
+		name       string
+		unixSocket string
+		visited    map[string]bool
+		wantErr    bool
+	}{
+		{
+			name:       "tcp only is allowed",
+			unixSocket: "",
+			visited:    map[string]bool{"host": true, "port": true},
+			wantErr:    false,
+		},
+		{
+			name:       "unix socket only is allowed",
+			unixSocket: "/tmp/notebox.sock",
+			visited:    map[string]bool{},
+			wantErr:    false,
+		},
+		{
+			name:       "unix socket with host is rejected",
+			unixSocket: "/tmp/notebox.sock",
+			visited:    map[string]bool{"host": true},
+			wantErr:    true,
+		},
+		{
+			name:       "unix socket with port is rejected",
+			unixSocket: "/tmp/notebox.sock",
+			visited:    map[string]bool{"port": true},
+			wantErr:    true,
+		},
+		{
+			name:       "unix socket with host and port is rejected",
+			unixSocket: "/tmp/notebox.sock",
+			visited:    map[string]bool{"host": true, "port": true},
+			wantErr:    true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateListenConfig(tc.unixSocket, tc.visited)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("validateListenConfig(%q, %v) error = %v, wantErr %v", tc.unixSocket, tc.visited, err, tc.wantErr)
+			}
+		})
+	}
+}
+
+func TestRegisterFlags_AcceptsDoubleDashLongFlags(t *testing.T) {
+	fs := flag.NewFlagSet("notebox", flag.ContinueOnError)
+	var errOut bytes.Buffer
+	fs.SetOutput(&errOut)
+	flags := registerFlags(fs)
+
+	err := fs.Parse([]string{
+		"--jwt-secret=test-secret",
+		"--admin-password=test-password",
+		"--allow-insecure=true",
+		"--unix-socket=/tmp/notebox.sock",
+	})
+	if err != nil {
+		t.Fatalf("expected double-dash long flags to parse, got %v (%s)", err, errOut.String())
+	}
+
+	if got := *flags.jwtSecret; got != "test-secret" {
+		t.Fatalf("expected jwt secret %q, got %q", "test-secret", got)
+	}
+	if got := *flags.adminPassword; got != "test-password" {
+		t.Fatalf("expected admin password %q, got %q", "test-password", got)
+	}
+	if !*flags.allowInsecure {
+		t.Fatalf("expected allow-insecure to be true")
+	}
+	if got := *flags.unixSocket; got != "/tmp/notebox.sock" {
+		t.Fatalf("expected unix socket %q, got %q", "/tmp/notebox.sock", got)
+	}
+}
+
+func TestRemoveStaleUnixSocket_RemovesExistingSocket(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("unix sockets are not supported on windows")
+	}
+	dir := t.TempDir()
+	socketPath := filepath.Join(dir, "notebox.sock")
+
+	listener, err := net.Listen("unix", socketPath)
+	if err != nil {
+		t.Fatalf("listen unix: %v", err)
+	}
+	defer func() {
+		_ = listener.Close()
+		_ = os.Remove(socketPath)
+	}()
+
+	if err := removeStaleUnixSocket(socketPath); err != nil {
+		t.Fatalf("removeStaleUnixSocket() error = %v", err)
+	}
+	if _, err := os.Stat(socketPath); !os.IsNotExist(err) {
+		t.Fatalf("expected socket to be removed, stat err = %v", err)
+	}
+}
+
+func TestRemoveStaleUnixSocket_RejectsNonSocketPath(t *testing.T) {
+	dir := t.TempDir()
+	socketPath := filepath.Join(dir, "notebox.sock")
+	if err := os.WriteFile(socketPath, []byte("not a socket"), 0644); err != nil {
+		t.Fatalf("write file: %v", err)
+	}
+
+	err := removeStaleUnixSocket(socketPath)
+	if err == nil {
+		t.Fatalf("expected error for non-socket path")
+	}
+	if !strings.Contains(err.Error(), "is not a socket") {
+		t.Fatalf("expected non-socket error, got %v", err)
+	}
+}
+
+func TestListenOnUnixSocket_CreatesSocketWithExpectedPermissions(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("unix sockets are not supported on windows")
+	}
+	dir := t.TempDir()
+	socketPath := filepath.Join(dir, "notebox.sock")
+
+	listener, err := listenOnUnixSocket(socketPath)
+	if err != nil {
+		t.Fatalf("listenOnUnixSocket() error = %v", err)
+	}
+	defer func() {
+		_ = listener.Close()
+		_ = os.Remove(socketPath)
+	}()
+
+	info, err := os.Stat(socketPath)
+	if err != nil {
+		t.Fatalf("stat socket: %v", err)
+	}
+	if info.Mode()&os.ModeSocket == 0 {
+		t.Fatalf("expected %s to be a socket, mode = %v", socketPath, info.Mode())
+	}
+	if got := info.Mode().Perm(); got != 0660 {
+		t.Fatalf("expected socket permissions 0660, got %#o", got)
+	}
+}
+
+func TestListenOnUnixSocket_WindowsReturnsHelpfulError(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("windows-specific behavior")
+	}
+	_, err := listenOnUnixSocket(`C:\notebox.sock`)
+	if err == nil {
+		t.Fatalf("expected error on windows")
+	}
+	if !strings.Contains(err.Error(), "not supported on windows") {
+		t.Fatalf("expected windows support error, got %v", err)
+	}
+}
+
+type testSignal string
+
+func (s testSignal) String() string { return string(s) }
+func (testSignal) Signal()          {}
+
+func TestServeWithLifecycle_GracefulShutdownWaitsForInFlightRequest(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+
+	server := &http.Server{
+		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			close(started)
+			<-release
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("ok"))
+		}),
+	}
+
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen failed: %v", err)
+	}
+
+	reloadSignals := make(chan os.Signal)
+	shutdownSignals := make(chan os.Signal, 1)
+
+	runErr := make(chan error, 1)
+	go func() {
+		runErr <- serveWithLifecycle(server, listener, nil, func() {}, reloadSignals, shutdownSignals)
+	}()
+
+	respCh := make(chan *http.Response, 1)
+	reqErrCh := make(chan error, 1)
+	go func() {
+		resp, err := http.Get("http://" + listener.Addr().String())
+		if err != nil {
+			reqErrCh <- err
+			return
+		}
+		respCh <- resp
+	}()
+
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("request did not reach handler")
+	}
+
+	shutdownSignals <- testSignal("shutdown")
+
+	select {
+	case err := <-runErr:
+		t.Fatalf("server exited before request completed: %v", err)
+	case <-time.After(150 * time.Millisecond):
+	}
+
+	close(release)
+
+	var resp *http.Response
+	select {
+	case err := <-reqErrCh:
+		t.Fatalf("request failed: %v", err)
+	case resp = <-respCh:
+	case <-time.After(2 * time.Second):
+		t.Fatal("request did not complete")
+	}
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			t.Errorf("closing response body failed: %v", err)
+		}
+	}()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatalf("reading response failed: %v", err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", resp.StatusCode)
+	}
+	if string(body) != "ok" {
+		t.Fatalf("expected body ok, got %q", string(body))
+	}
+
+	select {
+	case err := <-runErr:
+		if err != nil {
+			t.Fatalf("expected clean shutdown, got %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("server did not exit after request completed")
+	}
+}
+
+func TestServeWithLifecycle_ReloadSignalTriggersCallbackWithoutStoppingServer(t *testing.T) {
+	var reloadCalls atomic.Int32
+
+	server := &http.Server{
+		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusNoContent)
+		}),
+	}
+
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen failed: %v", err)
+	}
+
+	reloadDone := make(chan struct{}, 1)
+	reloadSignals := make(chan os.Signal, 1)
+	shutdownSignals := make(chan os.Signal, 1)
+
+	runErr := make(chan error, 1)
+	go func() {
+		runErr <- serveWithLifecycle(server, listener, nil, func() {
+			reloadCalls.Add(1)
+			reloadDone <- struct{}{}
+		}, reloadSignals, shutdownSignals)
+	}()
+
+	reloadSignals <- testSignal("reload")
+
+	select {
+	case <-reloadDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("reload callback was not triggered")
+	}
+
+	resp, err := http.Get("http://" + listener.Addr().String())
+	if err != nil {
+		t.Fatalf("request after reload failed: %v", err)
+	}
+	if err := resp.Body.Close(); err != nil {
+		t.Fatalf("closing response body failed: %v", err)
+	}
+	if resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("expected status 204, got %d", resp.StatusCode)
+	}
+
+	if reloadCalls.Load() != 1 {
+		t.Fatalf("expected one reload call, got %d", reloadCalls.Load())
+	}
+
+	shutdownSignals <- testSignal("shutdown")
+
+	select {
+	case err := <-runErr:
+		if err != nil {
+			t.Fatalf("expected clean shutdown, got %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("server did not stop after shutdown signal")
+	}
+}
+
+func TestServeWithLifecycle_ShutdownTimeoutStillRunsCleanup(t *testing.T) {
+	previousTimeout := gracefulShutdownTimeout
+	gracefulShutdownTimeout = 50 * time.Millisecond
+	t.Cleanup(func() {
+		gracefulShutdownTimeout = previousTimeout
+	})
+
+	started := make(chan struct{})
+	handlerCanceled := make(chan struct{}, 1)
+	cleanupCalled := make(chan struct{}, 1)
+
+	server := &http.Server{
+		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			close(started)
+			<-r.Context().Done()
+			handlerCanceled <- struct{}{}
+		}),
+	}
+
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen failed: %v", err)
+	}
+
+	reloadSignals := make(chan os.Signal)
+	shutdownSignals := make(chan os.Signal, 1)
+	runErr := make(chan error, 1)
+	go func() {
+		runErr <- serveWithLifecycle(server, listener, func() {
+			select {
+			case cleanupCalled <- struct{}{}:
+			default:
+			}
+		}, func() {}, reloadSignals, shutdownSignals)
+	}()
+
+	go func() {
+		resp, err := http.Get("http://" + listener.Addr().String())
+		if err == nil && resp != nil {
+			_ = resp.Body.Close()
+		}
+	}()
+
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("request did not reach handler")
+	}
+
+	shutdownSignals <- testSignal("shutdown")
+
+	select {
+	case err := <-runErr:
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("expected context deadline exceeded, got %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("server did not exit after shutdown timeout")
+	}
+
+	select {
+	case <-cleanupCalled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("cleanup was not called on shutdown timeout")
+	}
+
+	select {
+	case <-handlerCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("handler was not canceled after shutdown timeout")
+	}
+}
+
+func TestServeWithLifecycle_ShutdownDoesNotWaitForInFlightReload(t *testing.T) {
+	reloadStarted := make(chan struct{})
+	releaseReload := make(chan struct{})
+	reloadFinished := make(chan struct{})
+
+	server := &http.Server{
+		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusNoContent)
+		}),
+	}
+
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen failed: %v", err)
+	}
+
+	reloadSignals := make(chan os.Signal, 1)
+	shutdownSignals := make(chan os.Signal, 1)
+	runErr := make(chan error, 1)
+	go func() {
+		runErr <- serveWithLifecycle(server, listener, nil, func() {
+			close(reloadStarted)
+			go func() {
+				<-releaseReload
+				close(reloadFinished)
+			}()
+		}, reloadSignals, shutdownSignals)
+	}()
+
+	reloadSignals <- testSignal("reload")
+
+	select {
+	case <-reloadStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("reload did not start")
+	}
+
+	shutdownSignals <- testSignal("shutdown")
+
+	select {
+	case err := <-runErr:
+		if err != nil {
+			t.Fatalf("expected clean shutdown, got %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("server did not stop while reload was still running")
+	}
+
+	close(releaseReload)
+
+	select {
+	case <-reloadFinished:
+	case <-time.After(2 * time.Second):
+		t.Fatal("reload did not finish after release")
+	}
+}

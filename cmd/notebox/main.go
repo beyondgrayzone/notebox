@@ -31,13 +31,13 @@ import (
 )
 
 func writeUsage(w io.Writer) {
-	if _, err := fmt.Fprintln(w, `LeafWiki – lightweight selfhosted wiki 
+	if _, err := fmt.Fprintln(w, `NoteBox – lightweight selfhosted wiki 
 
 	Usage:
-	leafwiki --jwt-secret <SECRET> --admin-password <PASSWORD> [--host <HOST>] [--port <PORT>] [--unix-socket <PATH>] [--data-dir <DIR>]
-	leafwiki --disable-auth [--host <HOST>] [--port <PORT>] [--unix-socket <PATH>] [--data-dir <DIR>]
-	leafwiki reset-admin-password
-	leafwiki --help
+	notebox --jwt-secret <SECRET> --admin-password <PASSWORD> [--host <HOST>] [--port <PORT>] [--unix-socket <PATH>] [--data-dir <DIR>]
+	notebox --disable-auth [--host <HOST>] [--port <PORT>] [--unix-socket <PATH>] [--data-dir <DIR>]
+	notebox reset-admin-password
+	notebox --help
 
 	Options:
 	--host             Host/IP address to bind the server to (default: 127.0.0.1)
@@ -68,8 +68,8 @@ func writeUsage(w io.Writer) {
 	--http-remote-user-logout-url   URL the frontend redirects to after logout in proxy-auth mode (default: "")
 	--disable-request-log           Suppress per-request HTTP access log lines (default: false)
 	--git-backup                   Enable git backup to a remote repository (default: false)
-	--git-backup-author-name       Git commit author name for backups (default: LeafWiki Backup)
-	--git-backup-author-email      Git commit author email for backups (default: backup@leafwiki.local)
+	--git-backup-author-name       Git commit author name for backups (default: NoteBox Backup)
+	--git-backup-author-email      Git commit author email for backups (default: backup@notebox.local)
 	--git-backup-remote            Git remote URL (SSH) for backups (required when git-backup is enabled)
 	--git-backup-branch            Git branch to push to (default: main)
 	--git-backup-ssh-key-path      Path to SSH private key for git backup
@@ -211,8 +211,8 @@ func registerFlags(fs *flag.FlagSet) *cliFlags {
 		httpRemoteUserLogoutURL: fs.String("http-remote-user-logout-url", "", "URL the frontend redirects to after logout when reverse-proxy auth is active (e.g. https://auth.example.com/logout)"),
 		disableRequestLog:       fs.Bool("disable-request-log", false, "suppress per-request HTTP access log lines (default: false)"),
 		gitBackup:               fs.Bool("git-backup", false, "enable git backup to a remote repository (default: false)"),
-		gitBackupAuthorName:     fs.String("git-backup-author-name", "", "git commit author name for backups (default: LeafWiki Backup)"),
-		gitBackupAuthorEmail:    fs.String("git-backup-author-email", "", "git commit author email for backups (default: backup@leafwiki.local)"),
+		gitBackupAuthorName:     fs.String("git-backup-author-name", "", "git commit author name for backups (default: NoteBox Backup)"),
+		gitBackupAuthorEmail:    fs.String("git-backup-author-email", "", "git commit author email for backups (default: backup@notebox.local)"),
 		gitBackupRemote:         fs.String("git-backup-remote", "", "git remote URL (SSH) for backups (required when git-backup is enabled)"),
 		gitBackupBranch:         fs.String("git-backup-branch", "", "git branch to push to (default: main)"),
 		gitBackupSSHKeyPath:     fs.String("git-backup-ssh-key-path", "", "path to SSH private key for git backup"),
@@ -273,8 +273,8 @@ func main() {
 	httpRemoteUserLogoutURL := resolveString("http-remote-user-logout-url", *flags.httpRemoteUserLogoutURL, visited, "NOTEBOX_HTTP_REMOTE_USER_LOGOUT_URL", "")
 	disableRequestLog := resolveBool("disable-request-log", *flags.disableRequestLog, visited, "NOTEBOX_DISABLE_REQUEST_LOG")
 	gitBackupEnabled := resolveBool("git-backup", *flags.gitBackup, visited, "NOTEBOX_GIT_BACKUP")
-	gitBackupAuthorName := resolveString("git-backup-author-name", *flags.gitBackupAuthorName, visited, "NOTEBOX_GIT_BACKUP_AUTHOR_NAME", "LeafWiki Backup")
-	gitBackupAuthorEmail := resolveString("git-backup-author-email", *flags.gitBackupAuthorEmail, visited, "NOTEBOX_GIT_BACKUP_AUTHOR_EMAIL", "backup@leafwiki.local")
+	gitBackupAuthorName := resolveString("git-backup-author-name", *flags.gitBackupAuthorName, visited, "NOTEBOX_GIT_BACKUP_AUTHOR_NAME", "NoteBox Backup")
+	gitBackupAuthorEmail := resolveString("git-backup-author-email", *flags.gitBackupAuthorEmail, visited, "NOTEBOX_GIT_BACKUP_AUTHOR_EMAIL", "backup@notebox.local")
 	gitBackupRemote := resolveString("git-backup-remote", *flags.gitBackupRemote, visited, "NOTEBOX_GIT_BACKUP_REMOTE", "")
 	gitBackupBranch := resolveString("git-backup-branch", *flags.gitBackupBranch, visited, "NOTEBOX_GIT_BACKUP_BRANCH", "main")
 	gitBackupSSHKeyPath := resolveString("git-backup-ssh-key-path", *flags.gitBackupSSHKeyPath, visited, "NOTEBOX_GIT_BACKUP_SSH_KEY_PATH", "")
@@ -430,7 +430,7 @@ func main() {
 	})
 
 	reloadSignals := make(chan os.Signal, 1)
-	signal.Notify(reloadSignals, syscall.SIGUSR1, syscall.SIGHUP)
+	notifyReloadSignals(reloadSignals)
 	defer signal.Stop(reloadSignals)
 
 	shutdownSignals := make(chan os.Signal, 1)
@@ -456,7 +456,7 @@ func runServer(
 
 	if unixSocket == "" {
 		listenAddr := host + ":" + port
-		slog.Default().Info("Starting LeafWiki", "address", listenAddr, "data_dir", dataDir)
+		slog.Default().Info("Starting NoteBox", "address", listenAddr, "data_dir", dataDir)
 		listener, err := net.Listen("tcp", listenAddr)
 		if err != nil {
 			return err
@@ -476,7 +476,7 @@ func runServer(
 	defer cleanup()
 
 	slog.Default().Info(
-		"Starting LeafWiki",
+		"Starting NoteBox",
 		"unix_socket", unixSocket,
 		"data_dir", dataDir,
 		"host_port_overridden", true,
