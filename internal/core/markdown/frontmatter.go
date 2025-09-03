@@ -26,6 +26,7 @@ type Frontmatter struct {
 	NoteBoxUpdatedAt    string                 `yaml:"notebox_updated_at,omitempty" json:"updatedAt,omitempty"`
 	NoteBoxCreatorID    string                 `yaml:"notebox_creator_id,omitempty" json:"creatorId,omitempty"`
 	NoteBoxLastAuthorID string                 `yaml:"notebox_last_author_id,omitempty" json:"lastAuthorId,omitempty"`
+	NoteBoxPinned       bool                   `yaml:"notebox_pinned,omitempty" json:"pinned,omitempty"`
 	ExtraFields          map[string]interface{} `yaml:"-" json:"-"`
 }
 
@@ -69,10 +70,15 @@ func parseFrontmatterYAML(yamlPart string) (Frontmatter, error) {
 	if value, ok := raw["notebox_last_author_id"]; ok {
 		fm.NoteBoxLastAuthorID = fm.stripSingleAndDoubleQuotes(strings.TrimSpace(valueToString(value)))
 	}
+	if value, ok := raw["notebox_pinned"]; ok {
+		if b, ok := value.(bool); ok {
+			fm.NoteBoxPinned = b
+		}
+	}
 
 	for key, value := range raw {
 		switch key {
-		case "notebox_id", "notebox_title", "notebox_created_at", "notebox_updated_at", "notebox_creator_id", "notebox_last_author_id":
+		case "notebox_id", "notebox_title", "notebox_created_at", "notebox_updated_at", "notebox_creator_id", "notebox_last_author_id", "notebox_pinned":
 			continue
 		default:
 			fm.ExtraFields[key] = value
@@ -330,6 +336,12 @@ func BuildMarkdownWithFrontmatter(fm Frontmatter, body string) (string, error) {
 		mapping.Content = append(mapping.Content,
 			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "notebox_last_author_id"},
 			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: strings.TrimSpace(fm.NoteBoxLastAuthorID)},
+		)
+	}
+	if fm.NoteBoxPinned {
+		mapping.Content = append(mapping.Content,
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "notebox_pinned"},
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!bool", Value: "true"},
 		)
 	}
 

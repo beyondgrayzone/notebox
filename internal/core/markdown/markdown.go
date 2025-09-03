@@ -162,3 +162,7 @@ func (mf *MarkdownFile) SetNoteBoxMetadata(createdAt string, updatedAt string, c
 	mf.fm.NoteBoxCreatorID = strings.TrimSpace(creatorID)
 	mf.fm.NoteBoxLastAuthorID = strings.TrimSpace(lastAuthorID)
 }
+
+func (mf *MarkdownFile) SetNoteBoxPinned(pinned bool) {
+	mf.fm.NoteBoxPinned = pinned
+}
