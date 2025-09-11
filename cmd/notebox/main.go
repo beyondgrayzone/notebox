@@ -70,7 +70,10 @@ func writeUsage(w io.Writer) {
 	--enable-http-remote-user       Enable reverse-proxy authentication via HTTP header (default: false)
 	--http-remote-user-header-name  HTTP header carrying the username from a trusted proxy (default: Remote-User)
 	--trusted-proxy-ips             Comma-separated trusted proxy IPs/CIDRs (e.g. 127.0.0.1,172.18.0.0/16)
-	--http-remote-user-logout-url   URL the frontend redirects to after logout in proxy-auth mode (default: "")
+	--login-url                     URL the frontend redirects to instead of the built-in login form
+	                                 (e.g. an external SSO/IdP login page) (default: "")
+	--logout-url                    URL the frontend redirects to after logout
+	                                 (e.g. an external SSO/IdP logout page) (default: "")
 	--user-management-url           URL to an external user-management page; when set, the built-in
 	                                 User Management UI is replaced with a link to this URL (default: "")
 	--disable-request-log           Suppress per-request HTTP access log lines (default: false)
@@ -109,7 +112,8 @@ func writeUsage(w io.Writer) {
 	NOTEBOX_ENABLE_HTTP_REMOTE_USER
 	NOTEBOX_HTTP_REMOTE_USER_HEADER_NAME
 	NOTEBOX_TRUSTED_PROXY_IPS
-	NOTEBOX_HTTP_REMOTE_USER_LOGOUT_URL
+	NOTEBOX_LOGIN_URL
+	NOTEBOX_LOGOUT_URL
 	NOTEBOX_USER_MANAGEMENT_URL
 	NOTEBOX_DISABLE_REQUEST_LOG
 	NOTEBOX_GIT_BACKUP
@@ -178,7 +182,8 @@ type cliFlags struct {
 	enableHTTPRemoteUser    *bool
 	httpRemoteUserHeader    *string
 	trustedProxyIPs         *string
-	httpRemoteUserLogoutURL *string
+	loginURL                *string
+	logoutURL               *string
 	userManagementURL       *string
 	disableRequestLog       *bool
 	gitBackup               *bool
@@ -217,7 +222,8 @@ func registerFlags(fs *flag.FlagSet) *cliFlags {
 		enableHTTPRemoteUser:    fs.Bool("enable-http-remote-user", false, "enable reverse-proxy authentication via HTTP header (default: false)"),
 		httpRemoteUserHeader:    fs.String("http-remote-user-header-name", "Remote-User", "HTTP header name carrying the username from a trusted proxy (default: Remote-User)"),
 		trustedProxyIPs:         fs.String("trusted-proxy-ips", "", "comma-separated list of trusted proxy IPs/CIDRs (e.g. 127.0.0.1,172.18.0.0/16)"),
-		httpRemoteUserLogoutURL: fs.String("http-remote-user-logout-url", "", "URL the frontend redirects to after logout when reverse-proxy auth is active (e.g. https://auth.example.com/logout)"),
+		loginURL:                fs.String("login-url", "", "URL the frontend redirects to instead of the built-in login form (e.g. an external SSO/IdP login page)"),
+		logoutURL:               fs.String("logout-url", "", "URL the frontend redirects to after logout (e.g. an external SSO/IdP logout page)"),
 		userManagementURL:       fs.String("user-management-url", "", "URL to an external user-management page; when set, the built-in User Management UI is replaced with a link to this URL"),
 		disableRequestLog:       fs.Bool("disable-request-log", false, "suppress per-request HTTP access log lines (default: false)"),
 		gitBackup:               fs.Bool("git-backup", false, "enable git backup to a remote repository (default: false)"),
@@ -280,7 +286,8 @@ func main() {
 	enableHTTPRemoteUser := resolveBool("enable-http-remote-user", *flags.enableHTTPRemoteUser, visited, "NOTEBOX_ENABLE_HTTP_REMOTE_USER")
 	httpRemoteUserHeader := resolveString("http-remote-user-header-name", *flags.httpRemoteUserHeader, visited, "NOTEBOX_HTTP_REMOTE_USER_HEADER_NAME", "Remote-User")
 	trustedProxyIPsRaw := resolveString("trusted-proxy-ips", *flags.trustedProxyIPs, visited, "NOTEBOX_TRUSTED_PROXY_IPS", "")
-	httpRemoteUserLogoutURL := resolveString("http-remote-user-logout-url", *flags.httpRemoteUserLogoutURL, visited, "NOTEBOX_HTTP_REMOTE_USER_LOGOUT_URL", "")
+	loginURL := resolveString("login-url", *flags.loginURL, visited, "NOTEBOX_LOGIN_URL", "")
+	logoutURL := resolveString("logout-url", *flags.logoutURL, visited, "NOTEBOX_LOGOUT_URL", "")
 	userManagementURL := resolveString("user-management-url", *flags.userManagementURL, visited, "NOTEBOX_USER_MANAGEMENT_URL", "")
 	disableRequestLog := resolveBool("disable-request-log", *flags.disableRequestLog, visited, "NOTEBOX_DISABLE_REQUEST_LOG")
 	gitBackupEnabled := resolveBool("git-backup", *flags.gitBackup, visited, "NOTEBOX_GIT_BACKUP")
@@ -435,10 +442,11 @@ func main() {
 			HeaderName:     httpRemoteUserHeader,
 			TrustedProxies: trustedProxies,
 			UserService:    w.UserService(),
-			LogoutURL:      httpRemoteUserLogoutURL,
 		},
 		DisableRequestLog: disableRequestLog,
 		UserManagementURL: userManagementURL,
+		LoginURL:          loginURL,
+		LogoutURL:         logoutURL,
 	})
 
 	reloadSignals := make(chan os.Signal, 1)
