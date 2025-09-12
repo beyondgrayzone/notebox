@@ -1,0 +1,29 @@
+import { Navigate } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import ExternalRedirect from '../auth/ExternalRedirect'
+import { LoginForm } from './lazy-routes'
+import { createNoteBoxRouter } from './router'
+
+function loginRouteElementType(authDisabled: boolean, loginUrl: string) {
+  const router = createNoteBoxRouter(false, authDisabled, false, '', loginUrl)
+  const loginRoute = router.routes.find((route) => route.path === '/login')
+  return loginRoute?.element?.type
+}
+
+describe('createNoteBoxRouter /login route', () => {
+  it('navigates home when auth is disabled, even if loginUrl is configured', () => {
+    expect(loginRouteElementType(true, 'https://idp.example.com/login')).toBe(
+      Navigate,
+    )
+  })
+
+  it('redirects externally when loginUrl is configured and auth is enabled', () => {
+    expect(loginRouteElementType(false, 'https://idp.example.com/login')).toBe(
+      ExternalRedirect,
+    )
+  })
+
+  it('renders the local login form otherwise', () => {
+    expect(loginRouteElementType(false, '')).toBe(LoginForm)
+  })
+})
