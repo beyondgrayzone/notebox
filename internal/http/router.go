@@ -11,12 +11,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gin-gonic/gin"
 	"notebox/wiki/internal/core/assets"
 	coreauth "notebox/wiki/internal/core/auth"
 	httpmetrics "notebox/wiki/internal/http/metrics"
 	auth_middleware "notebox/wiki/internal/http/middleware/auth"
 	"notebox/wiki/internal/http/middleware/security"
+
+	"github.com/gin-gonic/gin"
 )
 
 //go:embed dist/**
@@ -29,7 +30,36 @@ var EmbedFrontend = "false"
 // Environment controls gin's run mode ("production" → ReleaseMode).
 var Environment = "development"
 
-const DefaultFaviconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90"></text></svg>`
+const DefaultFaviconSVG = `<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Glow (Optional) -->
+  <defs>
+    <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5" /> <!-- Indigo -->
+      <stop offset="100%" stop-color="#06B6D4" /> <!-- Cyan -->
+    </linearGradient>
+  </defs>
+
+  <!-- The Main Box Structure -->
+  <path d="M50 40H140C145.523 40 150 44.4772 150 50V140C150 145.523 145.523 150 140 150H60C54.4772 150 50 145.523 50 140V40Z"
+        stroke="url(#brandGradient)" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- The "Wiki" Network Detail (Inside the box) -->
+  <circle cx="85" cy="80" r="5" fill="url(#brandGradient)" />
+  <circle cx="115" cy="110" r="5" fill="url(#brandGradient)" />
+  <circle cx="115" cy="70" r="3" fill="url(#brandGradient)" opacity="0.6"/>
+
+  <!-- Connecting Lines (The Knowledge Graph) -->
+  <line x1="85" y1="80" x2="115" y2="110" stroke="url(#brandGradient)" stroke-width="3" />
+  <line x1="85" y1="80" x2="115" y2="70" stroke="url(#brandGradient)" stroke-width="2" stroke-dasharray="4 2" />
+
+  <!-- Notebook Page Detail (Bottom Right Corner) -->
+  <path d="M130 150L150 130V140C150 145.523 145.523 150 140 150H130Z" fill="url(#brandGradient)" />
+
+  <!-- Horizontal "Note" Lines -->
+  <line x1="70" y1="60" x2="100" y2="60" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
+  <line x1="70" y1="120" x2="90" y2="120" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
+</svg>
+`
 
 // slogWriter forwards gin debug output (e.g. route registration) to slog at Debug level.
 type slogWriter struct{ logger *slog.Logger }
