@@ -340,6 +340,12 @@ export default function MarkdownCodeEditor({
           '&.cm-focused': {
             outline: 'none',
           },
+          '.cm-selectionBackground, .cm-content ::selection': {
+            backgroundColor: 'hsl(var(--brand) / 0.35) !important',
+          },
+          '.cm-selectionLayer .cm-selectionBackground': {
+            backgroundColor: 'hsl(var(--brand) / 0.35) !important',
+          },
         }),
       ],
     })

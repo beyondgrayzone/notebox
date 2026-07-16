@@ -566,32 +566,31 @@ func (w *Wiki) EnsureWelcomePage() error {
 	// Set the content of the welcome page
 	content := `# Welcome to NoteBox!
 
-NoteBox – A fast wiki for people who think in folders, not feeds.
-Single Go binary. Markdown on disk. No external database service.
+NoteBox is a speedy wiki built for those who organize by folders, not feeds.  
+It’s a single Go binary, stores everything as plain Markdown on disk, and never asks you to run an external database.
 
-NoteBox is a lightweight, self-hosted wiki for runbooks, internal docs, and technical notes  built for fast writing and explicit structure. It keeps your content as plain Markdown on disk and gives you fast navigation, search, and editing  without running additional services.
-
+Think of NoteBox as a lightweight, self-hosted wiki for runbooks, internal docs, and technical notes designed for fast writing and a clear, explicit structure. Your content lives on disk as Markdown files, while the app gives you swift navigation, full-text search, and editing without extra services.
 
 ---
 
 ## Features
 
-- **Markdown-based** pages stored on disk (no database required)
-- **Hierarchical navigation** with sections and pages
-- **Full-text search** powered by SQLite FTS5
-- **Asset management** (upload, rename, delete attachments)
-- **Revision history** with snapshots and restore
+- **Markdown-first** pages saved directly to disk (no database needed)
+- **Revision history** with snapshots and restore capability
+- **Full-text search** via SQLite FTS5
+- **Hierarchical navigation** using sections and pages
+- **Asset management** – upload, rename, and delete attachments
 - **Import** from Markdown zip archives
-- **Branding** customization (site name, logo, favicon)
-- **Multi-user** with role-based access control (admin / editor / viewer)
+- **Custom branding** (site name, logo, favicon)
+- **Multi-user support** with role-based access (admin, editor, viewer)
 - **Public access mode** for read-only anonymous browsing
 
 ## Getting Started
 
-1. Create your first page using the **+** button in the sidebar
-2. Write in **Markdown**  headings, lists, code blocks, and links are all supported
-3. Use **sections** to group related pages into a folder-like hierarchy
-4. Upload files by dragging them into the editor
+1. Click the **+** button in the sidebar to create your first page.
+2. Write using **Markdown** headings, lists, code blocks, and links are all supported.
+3. Group related pages by putting them into **sections** (folder-like hierarchy).
+4. Drag and drop files into the editor to upload them.
 
 For more information, visit the [NoteBox GitHub repository](https://github.com/beyondgrayzone/notebox).
 `
