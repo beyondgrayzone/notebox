@@ -68,7 +68,7 @@ func (s *TagsStore) ensureSchema() error {
 }
 
 // SetTagsForPage replaces all tags for the given page atomically.
-// Tags are stored as-is — normalization (lowercase, dedup, trim) is the caller's responsibility.
+// Tags are stored as-is  normalization (lowercase, dedup, trim) is the caller's responsibility.
 // All write paths go through TagsService.SetTagsForPage or ExtractTagsFromContent, which enforce this.
 func (s *TagsStore) SetTagsForPage(pageID string, tags []string) error {
 	s.mu.Lock()

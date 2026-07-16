@@ -1320,7 +1320,7 @@ func TestRecordContentUpdate_ConcurrentSavesNoOrphanedBlobs(t *testing.T) {
 		t.Fatalf("first RecordContentUpdate failed: %v", err)
 	}
 
-	// Update content sequentially before spawning goroutines — concurrent
+	// Update content sequentially before spawning goroutines  concurrent
 	// UpdateNode calls on the same page would race inside the tree service.
 	content := "updated content"
 	if err := treeService.UpdateNode("alice", pageID, "Page", "page", &content, tree.VersionUnchecked, nil, nil, false); err != nil {

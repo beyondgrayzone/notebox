@@ -215,7 +215,7 @@ func backfillChildOrder(deps Dependencies, node Node) error {
 			// .md file shared the same name. Coerce to section so SaveChildOrder can write
 			// the .order.json and preserve the legacy child ordering. ReconstructTreeFromFS
 			// will derive the correct kind from the filesystem after migration completes.
-			deps.Log.Warn("coercing non-section node with children to section for child order backfill — likely caused by a folder and .md file sharing the same name in a previous version",
+			deps.Log.Warn("coercing non-section node with children to section for child order backfill  likely caused by a folder and .md file sharing the same name in a previous version",
 				"nodeID", node.ID(), "slug", node.Slug(), "kind", node.Kind())
 			node.SetKind(NodeKindSection)
 		}

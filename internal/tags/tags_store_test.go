@@ -628,7 +628,7 @@ func TestTagsStore_Clear_AlsoRemovesPageMeta(t *testing.T) {
 	}
 }
 
-// ─── GetAllTags — LIKE wildcard escaping ─────────────────────────────────────
+// ─── GetAllTags  LIKE wildcard escaping ─────────────────────────────────────
 
 func TestTagsStore_GetAllTags_FilterEscapesLikeWildcards(t *testing.T) {
 	store := newTestStore(t)

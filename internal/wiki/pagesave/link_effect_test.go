@@ -101,7 +101,7 @@ func TestLinkIndexSideEffect_Rename_HealsPreexistingBrokenWikilinks(t *testing.T
 		AffectedPages: []*tree.Page{afterPage},
 	})
 
-	// The broken [[Alpha]] sentinel must now be healed to point to "Keeper" —
+	// The broken [[Alpha]] sentinel must now be healed to point to "Keeper" 
 	// the only page still titled "Alpha".
 	out2, err := svc.GetOutgoingLinksForPage(linkerID)
 	if err != nil {

@@ -128,7 +128,7 @@ func applyInlinePatternsOutsideFences(text string) string {
 		stripped := blockQuotePrefix.ReplaceAllString(line, "")
 		nextFence := getFenceState(stripped, fence)
 		// Only apply patterns when staying outside a fence (not on the opening/closing
-		// fence line itself — fence==nil && nextFence!=nil means we're entering a fence).
+		// fence line itself  fence==nil && nextFence!=nil means we're entering a fence).
 		if fence == nil && nextFence == nil {
 			line = imagePattern.ReplaceAllString(line, "$1")
 			line = wikiImagePattern.ReplaceAllString(line, " ")

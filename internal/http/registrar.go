@@ -10,7 +10,7 @@ import (
 // It gives every domain module everything it needs to register routes and apply
 // its own middleware without coupling to the central router.
 type RouterContext struct {
-	// Engine is the root gin engine — use Base for route registration.
+	// Engine is the root gin engine  use Base for route registration.
 	Engine *gin.Engine
 	// Base is the group with the configured BasePath already applied.
 	Base gin.IRouter

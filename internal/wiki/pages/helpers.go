@@ -7,7 +7,7 @@ import (
 
 // sanitizeClientVersion rejects the internal VersionUnchecked sentinel so
 // external callers cannot bypass optimistic locking by sending the sentinel value.
-// Treated as "no version provided" — produces ErrVersionRequired for versioned nodes.
+// Treated as "no version provided"  produces ErrVersionRequired for versioned nodes.
 func sanitizeClientVersion(v string) string {
 	if v == tree.VersionUnchecked {
 		return ""

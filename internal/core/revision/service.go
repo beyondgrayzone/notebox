@@ -75,7 +75,7 @@ func NewService(storageDir string, pages *tree.TreeService, logger *slog.Logger,
 }
 
 // pruneAfterSave removes the oldest revisions beyond the configured limit.
-// Errors are non-fatal and only logged — a prune failure must not fail the save.
+// Errors are non-fatal and only logged  a prune failure must not fail the save.
 func (s *Service) pruneAfterSave(pageID string) {
 	if s.maxRevisions <= 0 {
 		return
@@ -255,7 +255,7 @@ func (s *Service) RecordStructureChange(pageID, authorID, summary string) (*Revi
 }
 
 func (s *Service) resolveAssetManifestHash(pageID string, prev *Revision) (string, error) {
-	// Check in-memory cache first — avoids a full asset scan on every content save.
+	// Check in-memory cache first  avoids a full asset scan on every content save.
 	// Use a stat to verify the file still exists without parsing its JSON content.
 	if v, ok := s.assetManifestCache.Load(pageID); ok {
 		entry := v.(assetManifestEntry)

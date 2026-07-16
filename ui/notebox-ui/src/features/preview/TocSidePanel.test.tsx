@@ -57,7 +57,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-describe('TocSidePanel — rendering', () => {
+describe('TocSidePanel  rendering', () => {
   it('renders the "On this page" title', () => {
     render(<TocSidePanel entries={entries} />)
     expect(screen.getByText('On this page')).toBeInTheDocument()
@@ -92,7 +92,7 @@ describe('TocSidePanel — rendering', () => {
   })
 })
 
-describe('TocSidePanel — click navigation', () => {
+describe('TocSidePanel  click navigation', () => {
   it('calls scrollToHeadlineHash with encoded id when entry is clicked', () => {
     render(<TocSidePanel entries={entries} />)
     fireEvent.click(screen.getByTestId('toc-entry-background'))
@@ -114,7 +114,7 @@ describe('TocSidePanel — click navigation', () => {
   })
 })
 
-describe('TocSidePanel — scroll spy', () => {
+describe('TocSidePanel  scroll spy', () => {
   it('defaults to first entry as active on mount', () => {
     // All headings below triggerY (0 + 120 = 120)
     entries.forEach(({ id }) => addHeading(id, 300))
@@ -198,9 +198,9 @@ describe('TocSidePanel — scroll spy', () => {
     } as DOMRect)
 
     // All headings are BELOW triggerY (120) but still inside the viewport (< bottom 100)
-    // introduction: top=200 — not visible, not past trigger
-    // background:   top=40  — below trigger(120) but inside viewport(100)? no: 40<100 → visible
-    // details:      top=70  — also inside viewport
+    // introduction: top=200  not visible, not past trigger
+    // background:   top=40   below trigger(120) but inside viewport(100)? no: 40<100 → visible
+    // details:      top=70   also inside viewport
     addHeading('introduction', 200)
     addHeading('background', 40) // 40 < bottom(100) → visible at bottom → active
     addHeading('details', 70) // 70 < bottom(100) → visible, wins as last
@@ -221,11 +221,11 @@ describe('TocSidePanel — scroll spy', () => {
   })
 })
 
-describe('TocSidePanel — collapse/expand', () => {
+describe('TocSidePanel  collapse/expand', () => {
   it('collapses the panel when the collapse button is clicked', () => {
     render(<TocSidePanel entries={entries} />)
 
-    // Single, always-mounted toggle button — its testid/label swap with state
+    // Single, always-mounted toggle button  its testid/label swap with state
     // instead of a separate collapse/expand element, so its position never
     // changes.
     fireEvent.click(screen.getByTestId('toc-side-panel-collapse'))

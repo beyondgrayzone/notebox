@@ -24,6 +24,6 @@ func EnsureGitignore(repoDir string) error {
 	} else if !os.IsNotExist(err) {
 		return err
 	}
-	// os.WriteFile already respects the process umask — no manual umask needed
+	// os.WriteFile already respects the process umask  no manual umask needed
 	return os.WriteFile(gitignorePath, []byte(gitignoreContent), 0644)
 }

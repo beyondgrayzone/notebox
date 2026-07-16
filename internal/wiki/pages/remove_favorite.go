@@ -11,7 +11,7 @@ type RemoveFavoriteInput struct {
 	PageID string
 }
 
-// RemoveFavoriteUseCase un-favorites a page for a given user. Idempotent —
+// RemoveFavoriteUseCase un-favorites a page for a given user. Idempotent 
 // removing a page that isn't favorited (or no longer exists) is not an error.
 type RemoveFavoriteUseCase struct {
 	store *favorites.FavoritesStore

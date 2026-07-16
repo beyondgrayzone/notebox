@@ -12,7 +12,7 @@ const makeNode = (id: string, title: string, path: string): PageNode => ({
   children: null,
 })
 
-describe('useTreeStore — getPagesByTitle', () => {
+describe('useTreeStore  getPagesByTitle', () => {
   beforeEach(() => {
     useTreeStore.setState({
       byId: {},

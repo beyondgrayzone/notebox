@@ -29,7 +29,7 @@ export function TocSidePanel({ entries, activeId: externalActiveId }: Props) {
     externalActiveId !== undefined ? externalActiveId : internalActiveId
 
   // The toggle button is a single, always-mounted element so it never moves
-  // between the collapsed and expanded states — only its icon/label swaps.
+  // between the collapsed and expanded states  only its icon/label swaps.
   // The panel's own width never changes either (see .page-viewer__toc-panel
   // in index.css), so collapsing never shifts the main content column.
   return (

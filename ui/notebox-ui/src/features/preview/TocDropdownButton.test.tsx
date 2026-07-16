@@ -48,7 +48,7 @@ beforeEach(() => {
 
 afterEach(() => {
   // Remove manually added DOM elements; React component cleanup is handled
-  // automatically by @testing-library/react — setting innerHTML='' directly
+  // automatically by @testing-library/react  setting innerHTML='' directly
   // would break Radix portal teardown.
   scrollContainer?.remove()
   document.querySelectorAll('h2[id]').forEach((el) => el.remove())
@@ -59,7 +59,7 @@ async function openDropdown() {
   await user.click(screen.getByRole('button', { name: /on this page/i }))
 }
 
-describe('TocDropdownButton — rendering', () => {
+describe('TocDropdownButton  rendering', () => {
   it('renders the trigger button', () => {
     render(<TocDropdownButton entries={entries} />)
     expect(
@@ -76,7 +76,7 @@ describe('TocDropdownButton — rendering', () => {
   })
 })
 
-describe('TocDropdownButton — active state', () => {
+describe('TocDropdownButton  active state', () => {
   it('applies text-brand to the active entry', async () => {
     addHeading('introduction', 50) // 50 <= 120 → active
     addHeading('background', 300)
@@ -134,7 +134,7 @@ describe('TocDropdownButton — active state', () => {
   })
 })
 
-describe('TocDropdownButton — click navigation', () => {
+describe('TocDropdownButton  click navigation', () => {
   it('calls scrollToHeadlineHash when entry is clicked', async () => {
     render(<TocDropdownButton entries={entries} clickable />)
     await openDropdown()

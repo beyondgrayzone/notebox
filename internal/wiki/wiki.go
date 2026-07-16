@@ -257,7 +257,7 @@ func (w *Wiki) initFavoritesService() error {
 }
 
 // bootstrapTagsAndProperties clears and rebuilds tag and property indexes in a single
-// parallel GetPages pass — avoids two sequential ReadPageRaw loops at startup.
+// parallel GetPages pass  avoids two sequential ReadPageRaw loops at startup.
 func (w *Wiki) bootstrapTagsAndProperties() {
 	if err := w.tags.ClearIndex(); err != nil {
 		w.log.Warn("failed to clear tags index before bootstrap", "error", err)
@@ -569,7 +569,7 @@ func (w *Wiki) EnsureWelcomePage() error {
 NoteBox – A fast wiki for people who think in folders, not feeds.
 Single Go binary. Markdown on disk. No external database service.
 
-NoteBox is a lightweight, self-hosted wiki for runbooks, internal docs, and technical notes — built for fast writing and explicit structure. It keeps your content as plain Markdown on disk and gives you fast navigation, search, and editing — without running additional services.
+NoteBox is a lightweight, self-hosted wiki for runbooks, internal docs, and technical notes  built for fast writing and explicit structure. It keeps your content as plain Markdown on disk and gives you fast navigation, search, and editing  without running additional services.
 
 
 ---
@@ -589,7 +589,7 @@ NoteBox is a lightweight, self-hosted wiki for runbooks, internal docs, and tech
 ## Getting Started
 
 1. Create your first page using the **+** button in the sidebar
-2. Write in **Markdown** — headings, lists, code blocks, and links are all supported
+2. Write in **Markdown**  headings, lists, code blocks, and links are all supported
 3. Use **sections** to group related pages into a folder-like hierarchy
 4. Upload files by dragging them into the editor
 

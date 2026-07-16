@@ -112,7 +112,7 @@ func Init(cfg Config) (*Repository, error) {
 	//
 	// We deliberately do NOT clone (PlainClone checks out the remote's files,
 	// which would overwrite local wiki content with an older remote version).
-	// Instead we init + fetch + repoint the local branch — the working tree is
+	// Instead we init + fetch + repoint the local branch  the working tree is
 	// never touched, so no local data is lost.
 	if cfg.RemoteURL != "" {
 		fetched, fetchErr := r.initWithRemoteHistory(repoDir)
@@ -132,13 +132,13 @@ func Init(cfg Config) (*Repository, error) {
 		if !errors.Is(fetchErr, transport.ErrEmptyRemoteRepository) && !errors.Is(fetchErr, errRemoteBranchNotFound) {
 			return nil, fmt.Errorf("failed to fetch remote history from %s: %w", cfg.RemoteURL, fetchErr)
 		}
-		// initWithRemoteHistory created a partial .git — remove it before plain init.
+		// initWithRemoteHistory created a partial .git  remove it before plain init.
 		_ = os.RemoveAll(filepath.Join(repoDir, ".git"))
 		slog.Info("backup: remote empty or branch missing, initialising local repo", "remote", cfg.RemoteURL)
 	}
 
 	// Initialize new repo with the configured branch name so local and remote
-	// branch names always match — go-git's PlainInit defaults to "master".
+	// branch names always match  go-git's PlainInit defaults to "master".
 	targetBranch := plumbing.NewBranchReferenceName(cfg.Branch)
 	repo, err = gogit.PlainInitWithOptions(repoDir, &gogit.PlainInitOptions{
 		InitOptions: gogit.InitOptions{DefaultBranch: targetBranch},
@@ -187,7 +187,7 @@ func (r *Repository) reconcileRemote() error {
 }
 
 // initWithRemoteHistory initialises a fresh git repo at repoDir, fetches the
-// remote history into it, and repoints the local branch at the remote HEAD —
+// remote history into it, and repoints the local branch at the remote HEAD 
 // without touching the working tree. Local wiki files are never overwritten.
 // Returns transport.ErrEmptyRemoteRepository when the remote has no commits yet.
 func (r *Repository) initWithRemoteHistory(repoDir string) (*gogit.Repository, error) {
@@ -287,7 +287,7 @@ func (r *Repository) initWithRemoteHistory(repoDir string) (*gogit.Repository, e
 func (r *Repository) migrateBranchName() error {
 	head, err := r.repo.Head()
 	if err != nil {
-		// Empty repo or detached HEAD — nothing to rename yet.
+		// Empty repo or detached HEAD  nothing to rename yet.
 		return nil
 	}
 	if !head.Name().IsBranch() {
@@ -447,7 +447,7 @@ func hasFiles(dir string) (bool, error) {
 
 // hasStagedChanges returns true if the status map contains any entry where the
 // staging area (index) has an actual change: added, modified, deleted, or renamed.
-// Untracked files (Staging == '?') are intentionally ignored — they represent
+// Untracked files (Staging == '?') are intentionally ignored  they represent
 // content outside the directories we back up and should not trigger a commit.
 func hasStagedChanges(status gogit.Status) bool {
 	for _, fileStatus := range status {
@@ -543,8 +543,8 @@ func (r *Repository) RunBackup() error {
 	}
 
 	// hasStagedChanges checks only the staging area (index), ignoring untracked files.
-	// status.IsClean() returns false for ANY entry — including untracked files outside
-	// root/ and assets/ — which would cause empty commits every cycle. We only care
+	// status.IsClean() returns false for ANY entry  including untracked files outside
+	// root/ and assets/  which would cause empty commits every cycle. We only care
 	// whether the content we explicitly staged above has changed.
 	staged := hasStagedChanges(status)
 	slog.Debug("RunBackup: working tree status checked", "hasStagedChanges", staged, "totalStatusEntries", len(status))
@@ -553,7 +553,7 @@ func (r *Repository) RunBackup() error {
 		slog.Info("backup skipped - no staged changes in content directories")
 		// Push only if there are genuinely unpushed local commits (e.g. the initial
 		// commit from Init() that was never pushed yet). After a successful pull or
-		// push, lastPushedHash equals local HEAD so this is a no-op — prevents the
+		// push, lastPushedHash equals local HEAD so this is a no-op  prevents the
 		// spurious non-fast-forward push errors when the remote advances between cycles.
 		if r.cfg.RemoteURL != "" {
 			localHead, err := r.repo.Head()
@@ -641,7 +641,7 @@ func (r *Repository) maybeGC() {
 // Errors are logged but not propagated: a failed GC is not a backup failure.
 // Returns true on success so maybeGC can decide whether to reset the counter.
 func (r *Repository) gc() bool {
-	slog.Info("backup gc: starting — repacking loose objects")
+	slog.Info("backup gc: starting  repacking loose objects")
 
 	los, ok := r.repo.Storer.(storer.LooseObjectStorer)
 	if !ok {
@@ -727,7 +727,7 @@ func (r *Repository) pullBeforeBackup(wt *gogit.Worktree) error {
 	case pullErr == nil:
 		if head, err := r.repo.Head(); err == nil {
 			slog.Info("pullBeforeBackup: pulled remote changes", "head", head.Hash().String())
-			// Remote is now at this HEAD — no push needed until we make new local commits.
+			// Remote is now at this HEAD  no push needed until we make new local commits.
 			r.lastPushedHash = head.Hash()
 		} else {
 			slog.Info("pullBeforeBackup: pulled remote changes")
@@ -740,7 +740,7 @@ func (r *Repository) pullBeforeBackup(wt *gogit.Worktree) error {
 
 	case errors.Is(pullErr, plumbing.ErrReferenceNotFound),
 		errors.Is(pullErr, transport.ErrEmptyRemoteRepository):
-		// Remote branch (or entire repo) does not exist yet — this is the first push. Skip pull.
+		// Remote branch (or entire repo) does not exist yet  this is the first push. Skip pull.
 		slog.Debug("pullBeforeBackup: remote has no commits yet, skipping pull (first push)", "branch", r.cfg.Branch)
 		return nil
 
@@ -810,7 +810,7 @@ func (r *Repository) push(force bool) error {
 	// go-git compares local HEAD against refs/remotes/origin/<branch> (the cached
 	// tracking ref written by previous pushes). If the remote was reset or recreated
 	// since the last push, the tracking ref still points to a commit the live remote
-	// no longer has — causing go-git to short-circuit with ErrAlreadyUpToDate before
+	// no longer has  causing go-git to short-circuit with ErrAlreadyUpToDate before
 	// even attempting to send the pack. Removing it forces a clean push.
 	trackingRef := plumbing.NewRemoteReferenceName("origin", r.cfg.Branch)
 	if rmErr := r.repo.Storer.RemoveReference(trackingRef); rmErr != nil && !errors.Is(rmErr, plumbing.ErrReferenceNotFound) {
@@ -905,7 +905,7 @@ func (r *Repository) buildSSHAuth() (ssh.AuthMethod, error) {
 			slog.Info("buildSSHAuth: using default known_hosts for SSH host key verification", "path", defaultPath)
 		}
 	} else {
-		slog.Warn("buildSSHAuth: no known_hosts file configured or found at ~/.ssh/known_hosts; SSH connections will not verify host keys (MITM risk) — set --git-backup-ssh-known-hosts to fix")
+		slog.Warn("buildSSHAuth: no known_hosts file configured or found at ~/.ssh/known_hosts; SSH connections will not verify host keys (MITM risk)  set --git-backup-ssh-known-hosts to fix")
 		auth.HostKeyCallback = sshcrypto.InsecureIgnoreHostKey()
 	}
 	return auth, nil
@@ -931,7 +931,7 @@ func defaultKnownHostsPath() (string, bool) {
 // (rather than blocking the HTTP handler for up to 4 minutes).
 func (r *Repository) ForcePush() error {
 	if !r.mu.TryLock() {
-		return fmt.Errorf("backup is currently running — try again in a moment")
+		return fmt.Errorf("backup is currently running  try again in a moment")
 	}
 	defer r.mu.Unlock()
 

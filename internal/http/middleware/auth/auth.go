@@ -116,7 +116,7 @@ func RequireSelfOrAdmin(authDisabled bool) gin.HandlerFunc {
 
 // OptionalAuth validates the session cookie if present and stores the user in context,
 // but unlike RequireAuth it does not abort the request for unauthenticated callers.
-// Exception: a token IS present but authService is nil — that is a misconfiguration
+// Exception: a token IS present but authService is nil  that is a misconfiguration
 // and aborts with 500, matching RequireAuth's behaviour for the same case.
 func OptionalAuth(authService *auth.AuthService, authCookies *AuthCookies) gin.HandlerFunc {
 	return func(c *gin.Context) {

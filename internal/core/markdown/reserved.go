@@ -6,7 +6,7 @@ import "strings"
 // must never be surfaced as a user-editable property.
 //
 // Reserved: "tags" and any key with the "notebox_" prefix.
-// "title" is not reserved — it is always treated as a user-defined custom
+// "title" is not reserved  it is always treated as a user-defined custom
 // property and round-trips through the editor unchanged.
 func IsSystemKey(key string) bool {
 	lower := strings.ToLower(strings.TrimSpace(key))

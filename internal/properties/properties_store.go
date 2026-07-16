@@ -71,7 +71,7 @@ func (s *PropertiesStore) ensureSchema() error {
 }
 
 // SetPropertiesForPage replaces all properties for the given page atomically.
-// Keys and values are stored as-is — filtering of reserved keys (tags, title, notebox_*)
+// Keys and values are stored as-is  filtering of reserved keys (tags, title, notebox_*)
 // and type coercion are the caller's responsibility. All write paths go through
 // PropertiesService.SetPropertiesForPage or ExtractPropertiesFromContent, which enforce this.
 func (s *PropertiesStore) SetPropertiesForPage(pageID string, props map[string]PropertyEntry) error {

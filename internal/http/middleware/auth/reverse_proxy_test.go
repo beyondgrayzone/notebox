@@ -322,7 +322,7 @@ func TestInjectRemoteUser_WithRequireAuth(t *testing.T) {
 	req := httptest.NewRequest("GET", "/test", nil)
 	req.RemoteAddr = "127.0.0.1:1234"
 	req.Header.Set("Remote-User", "admin")
-	// no JWT cookie — proxy auth should take over
+	// no JWT cookie  proxy auth should take over
 	w := httptest.NewRecorder()
 
 	r.ServeHTTP(w, req)

@@ -401,7 +401,7 @@ notebox_title: Old Title
 }
 
 // UpsertContent must treat incoming content that looks like frontmatter as plain
-// body text — matching the UI behaviour where the editor sends raw markdown.
+// body text  matching the UI behaviour where the editor sends raw markdown.
 func TestNodeStore_UpsertContent_RawFrontmatter_TreatedAsPlainBody(t *testing.T) {
 	tmp := t.TempDir()
 	store := NewNodeStore(tmp)
@@ -653,7 +653,7 @@ func TestNodeStore_UpsertContentAndMetadata_UnsentFieldsAreDropped(t *testing.T)
 	path := filepath.Join(tmp, "root", "p.md")
 	mustWriteFile(t, path, "---\nnotebox_id: p1\nnotebox_title: My Page\nstatus: draft\npermalink: /my-page\n---\n# body\n", 0o644)
 
-	// User saves without "permalink" — it was deleted in the editor.
+	// User saves without "permalink"  it was deleted in the editor.
 	if err := store.UpsertContentAndMetadata(page, "# body", nil, map[string]string{"status": "draft"}); err != nil {
 		t.Fatalf("UpsertContentAndMetadata: %v", err)
 	}
@@ -664,7 +664,7 @@ func TestNodeStore_UpsertContentAndMetadata_UnsentFieldsAreDropped(t *testing.T)
 		t.Fatalf("ParseFrontmatter: %v", err)
 	}
 	if _, ok := fm.ExtraFields["permalink"]; ok {
-		t.Fatal("permalink must have been dropped — user did not send it back")
+		t.Fatal("permalink must have been dropped  user did not send it back")
 	}
 }
 
@@ -706,7 +706,7 @@ func TestNodeStore_UpsertContentAndMetadata_NilTagsPreservesExistingTags(t *test
 	path := filepath.Join(tmp, "root", "p.md")
 	mustWriteFile(t, path, "---\nnotebox_id: p1\nnotebox_title: My Page\ntags:\n  - go\n  - wiki\nstatus: draft\n---\n# body\n", 0o644)
 
-	// Save with properties only — no tags field (nil means "leave unchanged").
+	// Save with properties only  no tags field (nil means "leave unchanged").
 	if err := store.UpsertContentAndMetadata(page, "# body", nil, map[string]string{"status": "published"}); err != nil {
 		t.Fatalf("UpsertContentAndMetadata: %v", err)
 	}

@@ -895,7 +895,7 @@ func (t *TreeService) BulkUpdateContent(userID string, updates []BulkContentUpda
 		return errs
 	}
 
-	// Each page lives in its own file — writes are independent and safe to parallelise.
+	// Each page lives in its own file  writes are independent and safe to parallelise.
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	wg.Add(len(tasks))

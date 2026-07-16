@@ -744,7 +744,7 @@ func (f *NodeStore) UpsertContentPreservingFrontmatter(entry *PageNode, content 
 //   - String-valued keys are editor-owned: only keys present in properties
 //     survive; keys absent from properties are removed.
 //   - Non-string, non-map values (bool, int, float64, []interface{}) are
-//     always preserved — the editor cannot represent them, so it cannot
+//     always preserved  the editor cannot represent them, so it cannot
 //     intentionally delete them.
 //   - Nested maps (map[string]interface{}) are not preserved; their string
 //     leaves round-trip through the editor as dot-notation property keys.
@@ -788,7 +788,7 @@ func (f *NodeStore) UpsertContentAndMetadata(
 		switch v.(type) {
 		case string, map[string]interface{}:
 			// string: editor-owned, replaced by incoming properties
-			// map: nested YAML — string leaves round-trip via dot-notation keys
+			// map: nested YAML  string leaves round-trip via dot-notation keys
 		default:
 			extra[k] = v
 		}

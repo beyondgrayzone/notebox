@@ -338,7 +338,7 @@ func (s *FSStore) UpdateRevision(rev *Revision) error {
 
 // PruneRevisions removes the oldest revision files beyond keepCount for the given page.
 // Files are sorted newest-first, so names[keepCount:] are the oldest ones.
-// Content blobs and asset manifests are NOT deleted — they are content-addressed and
+// Content blobs and asset manifests are NOT deleted  they are content-addressed and
 // may be shared across multiple revisions.
 func (s *FSStore) PruneRevisions(pageID string, keepCount int) error {
 	if keepCount <= 0 {
@@ -452,7 +452,7 @@ func (s *FSStore) OpenContentBlob(pageID, hash string) (io.ReadCloser, error) {
 }
 
 // DeleteContentBlobIfUnreferenced deletes the content blob for the given hash if no
-// revision of pageID still references it. Errors are non-fatal — callers should log them.
+// revision of pageID still references it. Errors are non-fatal  callers should log them.
 func (s *FSStore) DeleteContentBlobIfUnreferenced(pageID, hash string) error {
 	if err := validateStorageID(pageID); err != nil {
 		return fmt.Errorf(errInvalidPageID, err)

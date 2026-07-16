@@ -41,7 +41,7 @@ function App() {
     loadConfig()
   }, [loadConfig])
 
-  // Favorites are per-user server truth — (re)load whenever the logged-in
+  // Favorites are per-user server truth  (re)load whenever the logged-in
   // user changes, and clear them on logout so a second user on the same
   // browser never sees the first user's favorites.
   useEffect(() => {

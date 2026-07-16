@@ -13,7 +13,7 @@ type AddFavoriteInput struct {
 }
 
 // AddFavoriteUseCase favorites a page for a given user. Any authenticated
-// user may favorite any page they can read — this is a personal bookmark,
+// user may favorite any page they can read  this is a personal bookmark,
 // not an editorial action (unlike Pinned Pages).
 type AddFavoriteUseCase struct {
 	treeService *tree.TreeService

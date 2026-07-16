@@ -142,7 +142,7 @@ func (r *Routes) RegisterRoutes(ctx httpinternal.RouterContext) {
 	authGroup.PUT("/pages/:id/move", authmw.RequireEditorOrAdmin(), r.handleMove)
 	authGroup.PUT("/pages/:id/sort", authmw.RequireEditorOrAdmin(), r.handleSort)
 	authGroup.PUT("/pages/:id/pin", authmw.RequireEditorOrAdmin(), r.handlePin)
-	// Favorites are a personal bookmark, not an editorial action — any
+	// Favorites are a personal bookmark, not an editorial action  any
 	// authenticated user (already enforced by authGroup) may set their own.
 	authGroup.PUT("/pages/:id/favorite", r.handleAddFavorite)
 	authGroup.DELETE("/pages/:id/favorite", r.handleRemoveFavorite)

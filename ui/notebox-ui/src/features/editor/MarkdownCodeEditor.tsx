@@ -30,7 +30,7 @@ const noWrapExtensions = EditorView.theme({
   '.cm-line': { whiteSpace: 'pre' },
 })
 
-// font-size is 13px; 1.5*13 + 3 + 3 = 25.5px — matches "Enter" spacing
+// font-size is 13px; 1.5*13 + 3 + 3 = 25.5px  matches "Enter" spacing
 const wrapExtensions = [
   EditorView.lineWrapping,
   EditorView.theme({
@@ -51,7 +51,7 @@ type MarkdownCodeEditorProps = {
   editorViewRef: React.RefObject<EditorView | null>
   lineWrap?: boolean
   // Rich paste (HTML → Markdown) is intentionally not wired to plain Ctrl/Cmd+V
-  // yet — it's only reachable via Ctrl/Cmd+Shift+V and the toolbar buttons
+  // yet  it's only reachable via Ctrl/Cmd+Shift+V and the toolbar buttons
   // while it's being tested. See MarkdownEditor's `pasteRich`.
   onPasteRich?: () => void | Promise<void>
 }
@@ -252,7 +252,7 @@ export default function MarkdownCodeEditor({
             }
           },
           // Rich paste (HTML → Markdown) is not wired to the plain paste event
-          // here — it's only reachable via the Shift-Mod-v keymap above and the
+          // here  it's only reachable via the Shift-Mod-v keymap above and the
           // toolbar buttons while it's being tested. Plain Ctrl/Cmd+V and file
           // pastes fall through to CodeMirror's default handling / the outer
           // React onPaste handler (asset upload).

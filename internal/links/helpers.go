@@ -144,7 +144,7 @@ func resolveWikiLinkTargets(treeService *tree.TreeService, targets []string) []T
 				})
 				continue
 			}
-			// Path lookup failed — fall through to title lookup so that
+			// Path lookup failed  fall through to title lookup so that
 			// titles containing "/" (e.g. "C/C++") can still be resolved.
 			pages := treeService.FindPagesByTitle(target)
 			if len(pages) == 1 {
@@ -184,7 +184,7 @@ func resolveWikiLinkTargets(treeService *tree.TreeService, targets []string) []T
 }
 
 // collectTargetsFromContent extracts and resolves all link targets from a page's
-// content — both standard Markdown links and [[Title]] wiki-link syntax.
+// content  both standard Markdown links and [[Title]] wiki-link syntax.
 func collectTargetsFromContent(treeService *tree.TreeService, pagePath string, content string) []TargetLink {
 	mdLinks := extractLinksFromMarkdown(content)
 	mdTargets := resolveTargetLinks(treeService, pagePath, mdLinks)

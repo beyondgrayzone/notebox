@@ -252,7 +252,7 @@ const MarkdownEditor = (
   )
 
   // Rich paste (HTML → Markdown) is only reachable via Ctrl/Cmd+Shift+V and the
-  // toolbar/dropdown buttons for now — plain Ctrl/Cmd+V stays default browser
+  // toolbar/dropdown buttons for now  plain Ctrl/Cmd+V stays default browser
   // paste while rich paste is being tested. See MarkdownCodeEditor's
   // Shift-Mod-v keymap, which calls this same callback.
   const pasteRich = useCallback(async () => {
@@ -283,7 +283,7 @@ const MarkdownEditor = (
         }
       }
     } catch {
-      // clipboard-read permission denied or API unavailable — fall through to readText
+      // clipboard-read permission denied or API unavailable  fall through to readText
     }
     if (!md) {
       try {
@@ -297,7 +297,7 @@ const MarkdownEditor = (
     md = await uploadInlineDataUriImages(md, pageId, maxAssetUploadSizeBytes)
     // Re-read after awaits: the editor may have been destroyed, or replaced
     // by a different page's editor (navigation during the async clipboard
-    // read), while this was pending — only proceed if it's still the same
+    // read), while this was pending  only proceed if it's still the same
     // live view the paste was initiated on.
     const view = editorViewRef.current
     if (!view || view !== startView) return
@@ -325,7 +325,7 @@ const MarkdownEditor = (
     if (!text) return
     // Re-read after await: the editor may have been destroyed, or replaced
     // by a different page's editor (navigation during the async clipboard
-    // read), while this was pending — only proceed if it's still the same
+    // read), while this was pending  only proceed if it's still the same
     // live view the paste was initiated on.
     const view = editorViewRef.current
     if (!view || view !== startView) return

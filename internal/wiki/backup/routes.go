@@ -38,10 +38,10 @@ func (r *Routes) RegisterRoutes(ctx httpinternal.RouterContext) {
 		security.CSRFMiddleware(ctx.CSRFCookie),
 	)
 
-	// Lightweight alert endpoint — any authenticated user (editors + admins).
+	// Lightweight alert endpoint  any authenticated user (editors + admins).
 	// Exposes only needsIntervention bool; no sensitive config or credentials.
 	// When authDisabled=true, InjectPublicEditor synthesises a user, so this
-	// endpoint is effectively public — intentional, as it reveals no secrets.
+	// endpoint is effectively public  intentional, as it reveals no secrets.
 	authGroup.GET("/backup/alert", r.handleGetBackupAlert)
 
 	// Admin-only backup endpoints
@@ -65,7 +65,7 @@ func (r *Routes) handleGetBackupStatus(c *gin.Context) {
 	})
 }
 
-// handleGetBackupAlert returns a lightweight status for the header indicator —
+// handleGetBackupAlert returns a lightweight status for the header indicator 
 // accessible to any authenticated user (editors + admins). Exposes no sensitive
 // config or credentials. hasError covers both transient failures and
 // NeedsIntervention so the indicator appears for any backup problem.

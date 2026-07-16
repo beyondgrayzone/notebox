@@ -274,7 +274,7 @@ describe('htmlToMarkdown', () => {
           <p dir="ltr"><span style="font-size:20pt;font-weight:700;">My Heading</span></p>
         </li></ol>
       </b>`
-      // No "1. " prefix — list-style-type:none marks this as a structural wrapper, not a real list
+      // No "1. " prefix  list-style-type:none marks this as a structural wrapper, not a real list
       expect(htmlToMarkdown(html)).toBe('My Heading')
     })
 

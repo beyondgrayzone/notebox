@@ -26,7 +26,7 @@ function addHeading(id: string): HTMLElement {
   return el
 }
 
-describe('scrollToHeadlineHash — hash update', () => {
+describe('scrollToHeadlineHash  hash update', () => {
   it('calls history.replaceState with the hash when heading is found', () => {
     addHeading('my-heading')
     scrollToHeadlineHash('#my-heading', { waitForStableLayout: false })

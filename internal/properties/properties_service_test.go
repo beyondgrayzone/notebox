@@ -106,7 +106,7 @@ func TestExtractPropertiesFromContent_SkipsTagsKeyCaseInsensitive(t *testing.T) 
 }
 
 func TestExtractPropertiesFromContent_IndexesTitleAlone(t *testing.T) {
-	// "title" is always a custom property — it lands in ExtraFields and is indexed
+	// "title" is always a custom property  it lands in ExtraFields and is indexed
 	// regardless of whether notebox_title is also present.
 	content := "---\ntitle: My Page\nstatus: draft\n---\n"
 	got := ExtractPropertiesFromContent(content)
@@ -133,7 +133,7 @@ func TestExtractPropertiesFromContent_IndexesTitleWhenNoteboxTitleAlsoPresent(t 
 }
 
 func TestExtractPropertiesFromContent_IndexesTitleAloneAsCustomProperty(t *testing.T) {
-	// "title" alone is always a custom property — no notebox_title required.
+	// "title" alone is always a custom property  no notebox_title required.
 	content := "---\ntitle: My Page\n---\n"
 	got := ExtractPropertiesFromContent(content)
 	if _, ok := got["title"]; !ok {

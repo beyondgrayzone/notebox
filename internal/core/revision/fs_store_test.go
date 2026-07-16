@@ -660,6 +660,6 @@ func TestFSStoreDeleteContentBlobIfUnreferenced_DoesNotDeleteLegacyBlob(t *testi
 		t.Fatalf("DeleteContentBlobIfUnreferenced failed: %v", err)
 	}
 	if _, err := os.Stat(legacyPath); os.IsNotExist(err) {
-		t.Fatalf("expected legacy blob to be preserved — legacy path is global and must never be deleted per-page")
+		t.Fatalf("expected legacy blob to be preserved  legacy path is global and must never be deleted per-page")
 	}
 }

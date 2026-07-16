@@ -118,7 +118,7 @@ describe('buildEditorFrontmatter – nested YAML output', () => {
 // ─── Conflict and edge-case tests ────────────────────────────────────────────
 
 describe('buildEditorFrontmatter – conflict and edge cases', () => {
-  it('conflict: scalar "a" + nested "a.b" — nested falls back to flat literal key', () => {
+  it('conflict: scalar "a" + nested "a.b"  nested falls back to flat literal key', () => {
     const result = buildEditorFrontmatter({
       tags: [],
       fields: [
@@ -143,13 +143,13 @@ describe('buildEditorFrontmatter – conflict and edge cases', () => {
 
   it('list "a" wins tree slot over nested "a.b" regardless of input order', () => {
     // Shallow keys are sorted first before tree insertion, so "a" (1 segment)
-    // always claims the tree slot and "a.b" falls back to a flat literal key —
+    // always claims the tree slot and "a.b" falls back to a flat literal key 
     // no duplicate "a:" blocks in the YAML output.
     const result = buildEditorFrontmatter({
       tags: [],
       fields: [
-        { key: 'a.b', value: 'val', type: 'text' }, // deeper — comes first in input
-        { key: 'a', value: 'item1\nitem2', type: 'list' }, // shallower — wins tree
+        { key: 'a.b', value: 'val', type: 'text' }, // deeper  comes first in input
+        { key: 'a', value: 'item1\nitem2', type: 'list' }, // shallower  wins tree
       ],
       unsupportedRaw: '',
     })

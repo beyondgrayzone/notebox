@@ -48,7 +48,7 @@ func InjectRemoteUser(cfg RemoteUserConfig) gin.HandlerFunc {
 		username := strings.TrimSpace(c.GetHeader(cfg.HeaderName))
 		if username == "" {
 			slog.Default().Debug("reverse proxy auth: trusted proxy sent no user header, skipping", "remote_addr", c.Request.RemoteAddr, "header", cfg.HeaderName)
-			// Trusted proxy but no header — let public endpoints work normally;
+			// Trusted proxy but no header  let public endpoints work normally;
 			// RequireAuth will reject unauthenticated access to protected routes.
 			c.Next()
 			return

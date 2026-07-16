@@ -53,7 +53,7 @@ export function useAutoSave(): { status: AutoSaveStatus } {
 
   // Cancel the debounce when the unsaved-changes dialog opens; reschedule when it
   // closes via Cancel. Uses Zustand subscribe (not a React selector) to avoid
-  // re-rendering PageEditor — a React subscription cascades into useNavigationGuard
+  // re-rendering PageEditor  a React subscription cascades into useNavigationGuard
   // recreating its callbacks and calling openDialog a second time (double button).
   // prevState.dialogType distinguishes open vs close without a mutable closure var.
   useEffect(() => {
@@ -72,7 +72,7 @@ export function useAutoSave(): { status: AutoSaveStatus } {
   // When autoSave is disabled: cancel timers, invalidate in-flight saves, and reset.
   // isSavingRef must be cleared here too: if a silent save was awaiting when auto-save
   // was toggled off, the callback returns early (generation mismatch) without resetting
-  // isSavingRef — leaving it stuck as true and blocking all future auto-saves.
+  // isSavingRef  leaving it stuck as true and blocking all future auto-saves.
   useEffect(() => {
     if (!autoSave) {
       clearDebounce()
@@ -154,7 +154,7 @@ export function useAutoSave(): { status: AutoSaveStatus } {
       if (!state.page || state.page.slug !== state.slug) return
       if (isSavingRef.current) return
 
-      // Skip auto-save if metadata is currently invalid — don't surface errors while the user is mid-edit
+      // Skip auto-save if metadata is currently invalid  don't surface errors while the user is mid-edit
       const validationErrors = validateEditorFrontmatterMetadata(
         state.tags,
         state.frontmatterFields,
@@ -172,7 +172,7 @@ export function useAutoSave(): { status: AutoSaveStatus } {
         if (generationRef.current !== generation) return
 
         if (result === undefined) {
-          // savePage returned early (not dirty — a concurrent save already completed)
+          // savePage returned early (not dirty  a concurrent save already completed)
           isSavingRef.current = false
           updateStatus('idle')
           return
@@ -191,7 +191,7 @@ export function useAutoSave(): { status: AutoSaveStatus } {
           toast(t('autoSave.versionConflictToast'), { duration: 6000 })
         } else {
           updateStatus('idle')
-          // Skip toast for validation errors — they are already shown inline via frontmatterErrors
+          // Skip toast for validation errors  they are already shown inline via frontmatterErrors
           const currentErrors = usePageEditorStore.getState().frontmatterErrors
           if (Object.keys(currentErrors).length === 0) {
             const mapped = mapApiError(err, t('autoSave.errorFallback'))
@@ -218,11 +218,11 @@ export function useAutoSave(): { status: AutoSaveStatus } {
   ])
 
   // Fires the unmount-time save and surfaces failures the same way the
-  // debounce path does — a bare .catch(() => {}) here would silently drop
+  // debounce path does  a bare .catch(() => {}) here would silently drop
   // version-conflict/network errors despite this flush existing specifically
   // so edits aren't lost. Also retries once if pageEditorStore's savePage
   // silently no-oped (returns undefined) because its module-level save mutex
-  // was held by a concurrent manual save — otherwise the flush can believe it
+  // was held by a concurrent manual save  otherwise the flush can believe it
   // saved when it actually did nothing.
   const flushSave = async () => {
     try {
@@ -256,7 +256,7 @@ export function useAutoSave(): { status: AutoSaveStatus } {
       const hadPendingTimer = debounceTimerRef.current !== null
       const wasAlreadySaving = isSavingRef.current
 
-      // ESLint warns about ref.current in cleanup assuming a stale read — here we
+      // ESLint warns about ref.current in cleanup assuming a stale read  here we
       // intentionally write (increment) at unmount time, which is exactly correct.
       // eslint-disable-next-line react-hooks/exhaustive-deps
       generationRef.current++

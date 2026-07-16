@@ -44,7 +44,7 @@ export default function PageEditor() {
   const openNode = useTreeStore((s) => s.openNode)
   const dirty = usePageEditorStore(isDirtyState)
 
-  // Auto-save hook — must be called unconditionally
+  // Auto-save hook  must be called unconditionally
   useAutoSave()
 
   // Shows Unsaved Changes Dialog when navigating away with dirty state

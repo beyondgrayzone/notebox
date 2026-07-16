@@ -128,7 +128,7 @@ func TestInit_ReconcileRemote_UpdatesURL(t *testing.T) {
 	repo, _ := newRepoWithRemote(t, bareDir1)
 	tmpDir := repo.repoDir
 
-	// Re-init pointing at a different remote — reconcileRemote should update origin.
+	// Re-init pointing at a different remote  reconcileRemote should update origin.
 	cfg := repo.cfg
 	cfg.RemoteURL = "file://" + bareDir2
 	if _, err := Init(cfg); err != nil {
@@ -352,7 +352,7 @@ func TestRunBackup_UntrackedFileOutsideDirs_NotCommitted(t *testing.T) {
 	}
 }
 
-// commitDirectlyOnRepo makes a git commit bypassing RunBackup — used to create
+// commitDirectlyOnRepo makes a git commit bypassing RunBackup  used to create
 // locally diverged state in conflict tests.
 func commitDirectlyOnRepo(t *testing.T, repo *Repository, rootDir, filename, content string) {
 	t.Helper()

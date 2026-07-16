@@ -3,7 +3,7 @@ import { createRef } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorView as EditorViewType } from '@codemirror/view'
 
-// Mock CodeMirror — we only care about counting EditorState.create calls,
+// Mock CodeMirror  we only care about counting EditorState.create calls,
 // which is the proxy for "did CodeMirror reinitialize?"
 const createSpy = vi.fn()
 

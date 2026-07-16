@@ -19,7 +19,7 @@ export function useBootstrapAuth(enabled = true) {
       setRefreshing(true)
       try {
         if (httpRemoteUserEnabled) {
-          // Proxy manages the session — resolve the current user via /api/auth/me.
+          // Proxy manages the session  resolve the current user via /api/auth/me.
           // Token refresh does not apply in this mode.
           const user = await fetchMe()
           if (!cancelled) setUser(user)
@@ -28,7 +28,7 @@ export function useBootstrapAuth(enabled = true) {
         }
       } catch (err) {
         // Only clear the session for explicit auth failures (4xx).
-        // Server errors (5xx) and network failures must not log the user out —
+        // Server errors (5xx) and network failures must not log the user out 
         // the backend returns 200 for both authenticated and unauthenticated
         // states, so a throw always indicates a genuine server problem.
         const isAuthFailure =

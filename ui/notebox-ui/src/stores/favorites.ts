@@ -1,7 +1,7 @@
 // stores/favorites.ts
 // A logged-in user's private set of favorited pages. Unlike Pinned Pages
 // (global, part of the tree), this is per-user server truth fetched once via
-// GET /api/favorites and never persisted to localStorage — it must be
+// GET /api/favorites and never persisted to localStorage  it must be
 // re-fetched per session and cleared on logout so a second user on the same
 // browser never sees the first user's favorites. App.tsx owns calling
 // loadFavorites()/clearFavorites() as the session's logged-in state changes.

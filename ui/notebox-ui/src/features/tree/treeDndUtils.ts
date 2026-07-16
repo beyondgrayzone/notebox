@@ -27,7 +27,7 @@ export function collectSubtreeIds(node: PageNode): Set<string> {
 
 // Every row splits 25/50/25: top quarter = before, middle half = into,
 // bottom quarter = after. Dropping "into" a page nests the dragged node
-// inside it — the backend converts the page into a section on move.
+// inside it  the backend converts the page into a section on move.
 export function getDropZone(
   pointerY: number,
   rect: { top: number; height: number },

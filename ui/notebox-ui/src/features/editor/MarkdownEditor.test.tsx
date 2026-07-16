@@ -119,7 +119,7 @@ describe('MarkdownEditor – breakpoint remount preserves content', () => {
       />,
     )
 
-    // Initial mount — editor receives original content
+    // Initial mount  editor receives original content
     expect(mountSpy).toHaveBeenCalledTimes(1)
     expect(mountSpy).toHaveBeenCalledWith('original content')
 
@@ -128,7 +128,7 @@ describe('MarkdownEditor – breakpoint remount preserves content', () => {
       capturedOnChange?.('edited content')
     })
 
-    // Switch to mobile — MarkdownCodeEditor remounts in the mobile branch
+    // Switch to mobile  MarkdownCodeEditor remounts in the mobile branch
     mountSpy.mockClear()
     mockIsMobile = true
     rerender(

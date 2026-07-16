@@ -60,7 +60,7 @@ func (s *FavoritesStore) ensureSchema() error {
 	return err
 }
 
-// Add favorites pageID for userID. Idempotent — favoriting an already-favorited page is a no-op.
+// Add favorites pageID for userID. Idempotent  favoriting an already-favorited page is a no-op.
 func (s *FavoritesStore) Add(userID, pageID string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -75,7 +75,7 @@ func (s *FavoritesStore) Add(userID, pageID string) error {
 	return nil
 }
 
-// Remove un-favorites pageID for userID. Idempotent — removing a non-favorited page is a no-op.
+// Remove un-favorites pageID for userID. Idempotent  removing a non-favorited page is a no-op.
 func (s *FavoritesStore) Remove(userID, pageID string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

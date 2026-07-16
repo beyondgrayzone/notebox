@@ -293,7 +293,7 @@ function tryParseNestedMap(
       continue
     }
 
-    // Empty value — collect all deeper-indented child lines
+    // Empty value  collect all deeper-indented child lines
     const childLines: string[] = []
     let j = i + 1
     while (j < lines.length) {
@@ -345,7 +345,7 @@ function tryParseNestedMap(
       if (nestedFields === null) {
         // This child block cannot be expressed as key-value pairs.
         // Abort the whole parent block so the caller can fall back to
-        // unsupportedRaw — otherwise partial siblings would be silently lost.
+        // unsupportedRaw  otherwise partial siblings would be silently lost.
         return null
       }
       fields.push(...nestedFields)
@@ -606,7 +606,7 @@ export function buildEditorFrontmatter({
   for (const field of sortedFields) {
     const key = normalizeFieldKey(field.key)
     if (!key) continue
-    // Filter empty segments — handles trailing/leading/consecutive dots.
+    // Filter empty segments  handles trailing/leading/consecutive dots.
     const parts = key.split('.').filter(Boolean)
     if (parts.length === 0) continue
     if (!addToFieldTree(fieldTree, parts, field)) {

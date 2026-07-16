@@ -66,7 +66,7 @@ func (r *Routes) RegisterRoutes(ctx httpinternal.RouterContext) {
 	nonAuth := base.Group("/api")
 	nonAuth.GET("/branding", r.handleGetBranding)
 
-	// Branding static file server (logos, favicons) — path traversal protected.
+	// Branding static file server (logos, favicons)  path traversal protected.
 	base.GET("/branding/:filename", r.handleServeBrandingAsset)
 	base.GET("/favicon.ico", r.handleServeCurrentFavicon)
 

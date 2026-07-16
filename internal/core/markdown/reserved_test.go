@@ -14,7 +14,7 @@ func TestIsSystemKey(t *testing.T) {
 		{"notebox_title", true},
 		{"notebox_created_at", true},
 		{"NOTEBOX_ANYTHING", true},
-		// title is NOT a system key — it is a user-defined custom property
+		// title is NOT a system key  it is a user-defined custom property
 		// that may coexist alongside notebox_title.
 		{"title", false},
 		{"Title", false},

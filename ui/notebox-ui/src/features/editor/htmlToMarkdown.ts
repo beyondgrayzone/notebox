@@ -85,7 +85,7 @@ function createConverter(): TurndownService {
   })
 
   // GFM tables require a header row, but turndown-plugin-gfm only recognizes
-  // one when its cells are literal <th> elements — otherwise it keeps the
+  // one when its cells are literal <th> elements  otherwise it keeps the
   // whole table as raw, unconverted HTML. Many real paste sources (Google
   // Sheets, plain web tables, Excel-to-HTML) render every cell as <td> with
   // no <th> at all, so their tables would silently survive as raw HTML.
@@ -147,7 +147,7 @@ const converter = createConverter()
 // runs of it the way it collapses regular spaces, so converting nbsp→space
 // before running turndown would change consecutive-nbsp output (e.g. two nbsp
 // would collapse to one space instead of staying two). So normalize nbsp→space
-// on the *converted* markdown instead — but skip fenced/inline code spans, since
+// on the *converted* markdown instead  but skip fenced/inline code spans, since
 // code content must stay byte-for-byte as pasted (nbsp can be meaningful there).
 const CODE_SPAN_RE = /(```[\s\S]*?```|`[^`\n]*`)/g
 

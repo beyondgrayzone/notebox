@@ -103,7 +103,7 @@ export default function UserToolbar() {
 
   const handleLogout = async () => {
     if (logoutUrl) {
-      // Redirect immediately instead of clearing local session state first —
+      // Redirect immediately instead of clearing local session state first 
       // clearing it here would flash the local login screen before the
       // browser navigates away (see plans/logout-flash-and-external-user-management.md).
       authAPI.logout().catch(() => {})

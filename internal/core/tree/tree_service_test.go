@@ -3053,7 +3053,7 @@ func TestTreeService_BulkUpdateContent_TreatsFrontmatterLikeInputAsBody(t *testi
 	}
 
 	// Content that looks like invalid YAML frontmatter is now stored as plain
-	// body text — UpsertContent no longer parses frontmatter from UI content.
+	// body text  UpsertContent no longer parses frontmatter from UI content.
 	errs := svc.BulkUpdateContent("bulk-user", []BulkContentUpdate{
 		{ID: *firstID, Content: "updated first"},
 		{ID: *secondID, Content: "---\ninvalid: [\n---\nbody"},
@@ -3109,7 +3109,7 @@ func TestTreeService_UpdateNode_StaleVersion_ReturnsErrVersionConflict(t *testin
 	node, _ := svc.FindPageByID(*id)
 	currentVersion := node.Version()
 
-	// First update succeeds — advances the version.
+	// First update succeeds  advances the version.
 	if err := svc.UpdateNode("system", *id, "Page v2", "page", nil, currentVersion, nil, nil, false); err != nil {
 		t.Fatalf("first UpdateNode failed: %v", err)
 	}

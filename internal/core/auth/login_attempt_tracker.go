@@ -46,7 +46,7 @@ func (t *loginAttemptTracker) recordAttempt(userID string) bool {
 		return false
 	}
 
-	// Previous lock expired — start a fresh window.
+	// Previous lock expired  start a fresh window.
 	if !e.lockedUntil.IsZero() {
 		e.failures = 0
 		e.lockedUntil = time.Time{}

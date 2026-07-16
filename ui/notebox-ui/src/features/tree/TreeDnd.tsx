@@ -39,7 +39,7 @@ const EXPAND_ON_HOVER_DELAY_MS = 600
 
 // Dragging the last child out of a section leaves it empty. That may well
 // be intentional (mid-reorganization), so it is never converted back
-// automatically — instead a toast offers the conversion as a one-click
+// automatically  instead a toast offers the conversion as a one-click
 // action, mirroring how nesting created the section in the first place.
 function offerConvertBackToPage(parentId: string) {
   const { byId } = useTreeStore.getState()

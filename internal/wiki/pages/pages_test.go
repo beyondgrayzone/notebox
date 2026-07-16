@@ -1630,7 +1630,7 @@ func TestPreviewPageRefactorUseCase_UsesEmptyWarningArrays(t *testing.T) {
 
 func TestPreviewPageRefactorUseCase_Rename_ExcludesAmbiguousSentinelPagesFromPreview(t *testing.T) {
 	// Scenario: two pages share the title "Grafana" ("grafana" and "grafana-1").
-	// A third page has [[Grafana]] in its content — this is an ambiguous sentinel
+	// A third page has [[Grafana]] in its content  this is an ambiguous sentinel
 	// (broken) because both pages match the title. When we rename "grafana" to
 	// something else, the [[Grafana]] sentinel must NOT appear in the refactor
 	// preview, because:
@@ -2329,7 +2329,7 @@ func TestDeletePageUseCase_Recursive_HealsSentinelWhenDuplicateTitleRemoved(t *t
 // Gap 1 (recursive, healed sentinel): when a recursive delete removes the only
 // page a [[Title]] sentinel was healed to, the link must be marked broken.
 // MarkLinksBrokenForPrefix misses healed sentinels because their to_path is
-// "wikilink:X", not the route path — MarkIncomingLinksBrokenForPage must also
+// "wikilink:X", not the route path  MarkIncomingLinksBrokenForPage must also
 // run for each page in the subtree.
 //
 // Critical setup: [[Kafka]] must be written BEFORE the kafka page exists so it

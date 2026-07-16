@@ -62,7 +62,7 @@ export const useResyncStore = create<ResyncState>((set) => ({
       // running=false without done=true means the job was lost (server restart).
       if (!status.running) {
         set({ isLoading: false, phase: null })
-        throw new Error('Sync job lost — server may have restarted')
+        throw new Error('Sync job lost  server may have restarted')
       }
     }
   },

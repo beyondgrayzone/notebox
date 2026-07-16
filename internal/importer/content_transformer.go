@@ -206,7 +206,7 @@ func (t *contentTransformer) rewriteWikiLinks(
 			continue
 		}
 
-		// Native WikiLinks don't support anchors — convert anchor links to Markdown.
+		// Native WikiLinks don't support anchors  convert anchor links to Markdown.
 		if anchorSuffix != "" {
 			if href == "" {
 				fallbackHref, ok := t.fallbackWikiPageHref(sourcePath, targetPart)
@@ -230,7 +230,7 @@ func (t *contentTransformer) rewriteWikiLinks(
 		}
 
 		// Plain page WikiLink (no anchor, no asset): keep as [[...]] so NoteBox's
-		// native title-based resolution handles it — rename-aware and self-healing.
+		// native title-based resolution handles it  rename-aware and self-healing.
 		//
 		// Path-hinted links ([[Folder/Page]]) use the plan's resolved slug path so the
 		// refactoring engine's path-hint regex matches exactly on rename. Unresolved

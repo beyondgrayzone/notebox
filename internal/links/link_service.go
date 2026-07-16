@@ -359,7 +359,7 @@ func rewriteResolvedTargets(currentPath string, outgoings []Outgoing, rules []Re
 	for _, outgoing := range outgoings {
 		if IsWikilinkSentinel(outgoing.ToPath) {
 			// Title-based wiki-link sentinels are resolved by title, not path.
-			// Skip path rewriting — they are healed separately by HealWikiLinksForPage.
+			// Skip path rewriting  they are healed separately by HealWikiLinksForPage.
 			continue
 		}
 		targetPath := normalizeWikiPath(outgoing.ToPath)
